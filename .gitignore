@@ -1,0 +1,33 @@
+# Build output
+/target/
+/bin/
+/jte-classes/
+
+# Logs
+*.log
+hs_err_pid*.log
+
+# Maven wrapper cache (optional; keep wrapper files themselves)
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# VS Code workspace settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# macOS
+.DS_Store
+
+# Temp files
+*.tmp
+*.swp
+*~

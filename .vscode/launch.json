@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+        "type": "java",
+        "name": "App",
+        "request": "launch",
+        "mainClass": "de.combinator.App",
+        "projectName": "JavalinStart_36b2eff8"
+    },
+    {
+        "type": "java",
+        "name": "Run App",
+        "request": "launch",
+        "mainClass": "de.combinator.App",
+        "projectName": "javalinstart"
+    }
+]
+}
