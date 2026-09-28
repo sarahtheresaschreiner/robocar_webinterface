@@ -13,9 +13,19 @@
 
 - [] Tabellen in SQL anlegen (`Databasesettings.java`)
 - [] DatenbankManager (`.java`) erstellen
-    - [] Konstruktor
-    - [] Connection??
-    - [] `closeRessources()`
+    - [x] Konstruktor
+- [x] Fahrt fertig planen
+- [x] + im Konstruktor verwirklichen
+- [] Java-Modell
+    - [] Fahrt
+    - [] Log
+    - [] Kategorie
+    - [] Code
+- [] Datenbank-Funktionen in `DatenbankManager.java` (`INSERT`, `SELECT`, `DELETE`)
+    - [] Methoden für Kategorie
+    - [] ... für Log
+    - [] ... für Code
+    - [] ... für Fahrt
 
 ## HTML-Seiten
 
@@ -32,9 +42,12 @@
 
 ## Datenbank-Funktionen auf die Webseite bringen
 
-- [] Datenbank-Funktionen in `DatenbankManager.java`
-    - [] 
-- [] Webseiten mit Datenbankfunktionen funktional machen
+- Zusätzliche Funktionen für die Seiten
+    - [] Zusätzliche Funktionen Home
+    - [] ... Fahrten
+    - [] ... Fahrten/{id}
+    - [] ... Kategorien
+- [] Datenbankfunktionen anwenden
     - []
 
 ## ESP-Connection

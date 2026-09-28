@@ -40,7 +40,8 @@ public class FahrtenDatenbankManager {
             sql = "CREATE TABLE IF NOT EXISTS Fahrt ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "Dauer INTEGER NOT NULL, "
-                + "startTimestamp TEXT NOT NULL"
+                + "startTimestamp TEXT NOT NULL, "
+                + "erfolgreich BOOLEAN NOT NULL CHECK (erfolgreich IN (0, 1))"
                 + ");";
             stmt.execute(sql);
 
