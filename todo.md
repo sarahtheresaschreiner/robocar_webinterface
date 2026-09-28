@@ -21,11 +21,11 @@
     - [x] Log
     - [x] Kategorie
     - [x] Code
-- [] Datenbank-Funktionen in `DatenbankManager.java` (`INSERT`, `SELECT`, `DELETE`)
-    - [] Methoden für Kategorie
-    - [] ... für Log
-    - [] ... für Code
-    - [] ... für Fahrt
+- [x] Datenbank-Funktionen in `DatenbankManager.java` (`INSERT`, `SELECT`, `DELETE`)
+    - [x] Methoden für Kategorie
+    - [x] ... für Log
+    - [x] ... für Code
+    - [x] ... für Fahrt
 
 ## HTML-Seiten
 
