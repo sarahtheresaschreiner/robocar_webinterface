@@ -21,38 +21,38 @@ public class FahrtenDatenbankManager {
         try {
             conn = getConnection();
             stmt = conn.createStatement();
-            String sql = "CREATE TABLE IF NOT EXISTS Kategorien ("
+            String sql = "CREATE TABLE IF NOT EXISTS kategorie ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "bezeichnung TEXT NOT NULL, "
                 + "nr INTEGER NOT NULL"
                 + ");";
             stmt.execute(sql);
 
-            sql = "CREATE TABLE IF NOT EXISTS Codes ("
+            sql = "CREATE TABLE IF NOT EXISTS code ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "kategorie INTEGER NOT NULL, "
-                + "zusatz TEXT, "
+                + "codeNr INTEGER NOT NULL, "
                 + "bezeichnung TEXT NOT NULL, "
-                + "FOREIGN KEY (kategorie) REFERENCES Kategorien(id)"
+                + "FOREIGN KEY (kategorie) REFERENCES kategorie(id)"
                 + ");";
             stmt.execute(sql);
 
-            sql = "CREATE TABLE IF NOT EXISTS Fahrt ("
+            sql = "CREATE TABLE IF NOT EXISTS fahrt ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + "Dauer INTEGER NOT NULL, "
+                + "dauer INTEGER NOT NULL, "
                 + "startTimestamp TEXT NOT NULL, "
                 + "erfolgreich BOOLEAN NOT NULL CHECK (erfolgreich IN (0, 1))"
                 + ");";
             stmt.execute(sql);
 
-            sql = "CREATE TABLE IF NOT EXISTS Log ("
+            sql = "CREATE TABLE IF NOT EXISTS log ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                + "Fahrt INTEGER NOT NULL, "
+                + "fahrt INTEGER NOT NULL, "
                 + "timestamp TEXT NOT NULL, "
                 + "code INTEGER NOT NULL, "
                 + "zusatz TEXT, "
-                + "FOREIGN KEY (Fahrt) REFERENCES Fahrt(id), "
-                + "FOREIGN KEY (code) REFERENCES Codes(id)"
+                + "FOREIGN KEY (Fahrt) REFERENCES fahrt(id), "
+                + "FOREIGN KEY (code) REFERENCES code(id)"
                 + ");";
             stmt.execute(sql);
         } catch (SQLException e) {
@@ -80,4 +80,10 @@ public class FahrtenDatenbankManager {
         try { if (stmt != null) stmt.close(); } catch (SQLException e) { e.printStackTrace(); }
         try { if (conn != null) conn.close(); } catch (SQLException e) { e.printStackTrace(); }
     }
+
+    // kategorie
+    
+    // code
+    // log
+    // fahrt
 }

@@ -12,15 +12,15 @@
 ## Datenbank
 
 - [] Tabellen in SQL anlegen (`Databasesettings.java`)
-- [] DatenbankManager (`.java`) erstellen
+- [x] DatenbankManager (`.java`) erstellen
     - [x] Konstruktor
 - [x] Fahrt fertig planen
 - [x] + im Konstruktor verwirklichen
-- [] Java-Modell
-    - [] Fahrt
-    - [] Log
-    - [] Kategorie
-    - [] Code
+- [x] Java-Modell
+    - [x] Fahrt
+    - [x] Log
+    - [x] Kategorie
+    - [x] Code
 - [] Datenbank-Funktionen in `DatenbankManager.java` (`INSERT`, `SELECT`, `DELETE`)
     - [] Methoden für Kategorie
     - [] ... für Log

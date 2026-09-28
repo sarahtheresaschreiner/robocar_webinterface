@@ -1,0 +1,8 @@
+package de.combinator.models;
+
+public class Code {
+    public int id;
+    public int kategorieId;
+    public int codeNr;
+    public String bezeichnung;
+}
