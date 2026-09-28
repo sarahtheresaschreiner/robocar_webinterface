@@ -9,7 +9,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 
-import de.combinator.models.Schueler;
 
 public class FahrtenDatenbankManager {
 
@@ -21,13 +20,39 @@ public class FahrtenDatenbankManager {
         Statement stmt = null;
         try {
             conn = getConnection();
-            String sql = "CREATE TABLE IF NOT EXISTS schueler (\n"
-                    + "	id integer PRIMARY KEY AUTOINCREMENT,\n"
-                    + "	vorname text NOT NULL,\n"
-                    + "	nachname text NOT NULL,\n"
-                    + " klasse text NOT NULL\n"
-                    + ");";
             stmt = conn.createStatement();
+            String sql = "CREATE TABLE IF NOT EXISTS Kategorien ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "bezeichnung TEXT NOT NULL, "
+                + "nr INTEGER NOT NULL"
+                + ");";
+            stmt.execute(sql);
+
+            sql = "CREATE TABLE IF NOT EXISTS Codes ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "kategorie INTEGER NOT NULL, "
+                + "zusatz TEXT, "
+                + "bezeichnung TEXT NOT NULL, "
+                + "FOREIGN KEY (kategorie) REFERENCES Kategorien(id)"
+                + ");";
+            stmt.execute(sql);
+
+            sql = "CREATE TABLE IF NOT EXISTS Fahrt ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "Dauer INTEGER NOT NULL, "
+                + "startTimestamp TEXT NOT NULL"
+                + ");";
+            stmt.execute(sql);
+
+            sql = "CREATE TABLE IF NOT EXISTS Log ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "Fahrt INTEGER NOT NULL, "
+                + "timestamp TEXT NOT NULL, "
+                + "code INTEGER NOT NULL, "
+                + "zusatz TEXT, "
+                + "FOREIGN KEY (Fahrt) REFERENCES Fahrt(id), "
+                + "FOREIGN KEY (code) REFERENCES Codes(id)"
+                + ");";
             stmt.execute(sql);
         } catch (SQLException e) {
             throw new RuntimeException("Initialisierung schlug fehl", e);
@@ -38,113 +63,14 @@ public class FahrtenDatenbankManager {
 
     private Connection getConnection() throws SQLException {
         String url = "jdbc:sqlite:" + name;
-        return DriverManager.getConnection(url);
-    }
-
-    public Schueler getSchuelerById(int id) {
-        Connection conn = null;
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            conn = getConnection();
-            // ? ist ein Platzhalter – sicherer als den Wert direkt in den String zu schreiben.
-            stmt = conn.prepareStatement("SELECT * FROM schueler WHERE id = ?");
-            stmt.setInt(1, id); // ersetzt das erste ? durch den Wert von id
-            rs = stmt.executeQuery();
-            // rs.next() springt zur ersten Zeile und gibt true zurück, wenn sie existiert.
-            if (rs.next()) {
-                Schueler s = new Schueler();
-                s.id = rs.getInt("id");
-                s.vorname = rs.getString("vorname");
-                s.nachname = rs.getString("nachname");
-                return s;
-            }
+        Connection conn = DriverManager.getConnection(url);
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA foreign_keys = ON");
         } catch (SQLException e) {
-            throw new RuntimeException("Fehler beim Abrufen von ID: " + id, e);
-        } finally {
-            closeResources(rs, stmt, conn);
+            conn.close();
+            throw e;
         }
-        return null;
-    }
-
-    public void addSchueler(Schueler s) {
-        Connection conn = null;
-        PreparedStatement stmt = null;
-        try {
-            conn = getConnection();
-            stmt = conn.prepareStatement("INSERT INTO schueler (vorname, nachname, klasse) VALUES (?, ?, ?)");
-            stmt.setString(1, s.vorname);
-            stmt.setString(2, s.nachname);
-            stmt.setString(3, s.klasse);
-            stmt.executeUpdate(); // executeUpdate() für INSERT/UPDATE/DELETE (kein ResultSet)
-        } catch (SQLException e) {
-            throw new RuntimeException("Fehler beim Hinzufügen", e);
-        } finally {
-            closeResources(null, stmt, conn);
-        }
-    }
-
-    public void deleteSchuelerById(int id) {
-        Connection conn = null;
-        PreparedStatement stmt = null;
-        try {
-            conn = getConnection();
-            stmt = conn.prepareStatement("DELETE FROM schueler WHERE id = ?");
-            stmt.setInt(1, id);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Fehler beim Löschen", e);
-        } finally {
-            closeResources(null, stmt, conn);
-        }
-    }
-
-    public int getNumberOfSchueler() {
-        Connection conn = null;
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            conn = getConnection();
-            stmt = conn.prepareStatement("SELECT COUNT(*) AS count FROM schueler");
-            rs = stmt.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("count");
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Fehler beim zählen", e);
-        } finally {
-            closeResources(rs, stmt, conn);
-        }
-        return 0;
-    }
-
-    public ArrayList<Schueler> getAllSchueler() {
-        ArrayList<Schueler> list = new ArrayList<>(getNumberOfSchueler());
-
-        Connection conn = null;
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            conn = getConnection();
-            stmt = conn.prepareStatement("SELECT * FROM schueler");
-            rs = stmt.executeQuery(); // Ergebnis = eine Tabelle mit allen Zeilen
-
-            // rs.next() springt zur nächsten Zeile und gibt true zurück, solange es eine gibt.
-            // → Schleife läuft einmal pro Datenbankzeile.
-            while (rs.next()) {
-                Schueler s = new Schueler();
-                s.id = rs.getInt("id");            // Wert der Spalte "id" aus der aktuellen Zeile
-                s.vorname = rs.getString("vorname");
-                s.nachname = rs.getString("nachname");
-                s.klasse = rs.getString("klasse");
-                list.add(s);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Fehler beim Abrufen aller", e);
-        } finally {
-            closeResources(rs, stmt, conn);
-        }
-        return list;
+        return conn;
     }
 
     // Schließt ResultSet, Statement und Connection in der richtigen Reihenfolge.
