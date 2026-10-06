@@ -15,8 +15,8 @@ public class FahrtenListeHTMLHandler implements Handler{
     public void handle(@NotNull Context ctx) throws Exception {
 
         Map<String, Object> model = new HashMap<>(); 
-        model.put("zweck", "Hier ist eine Liste aller Fahrten");
-
+        model.put("verbunden", false);                  // ob das ESP mit dem Server verbunden ist
+        model.put("status", "gruen");                   // fehler, warnung, gruen
         ctx.render("fahrten_liste.jte", model);
     }
 }

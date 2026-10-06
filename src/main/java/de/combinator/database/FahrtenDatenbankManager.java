@@ -13,7 +13,6 @@ import de.combinator.models.Code;
 import de.combinator.models.Fahrt;
 import de.combinator.models.Kategorie;
 import de.combinator.models.Log;
-import de.combinator.models.Schueler;
 
 
 public class FahrtenDatenbankManager {
