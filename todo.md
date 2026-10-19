@@ -30,7 +30,7 @@
 ## HTML-Seiten
 
 - [] Home-Seite
-    - [] Schön-Design
+    - [x] Schön-Design
     - [] Dummy-Funktion/Daten
 - [] Fahrten
     - [] Schön-Design

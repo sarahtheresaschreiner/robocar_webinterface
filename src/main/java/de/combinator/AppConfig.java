@@ -7,20 +7,30 @@ package de.combinator;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 import de.combinator.handlers.*;
+import de.combinator.manager.SideManager;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.resolve.DirectoryCodeResolver;
 import io.javalin.config.JavalinConfig;
 import io.javalin.rendering.template.JavalinJte;
 
-public class AppConfig implements Consumer<JavalinConfig>
-{
+public class AppConfig implements Consumer<JavalinConfig>{
+
+    SideManager sm;
+
+    public AppConfig(SideManager sm){
+        this.sm = sm;
+    }
+
     public void accept(JavalinConfig config)
     {
-        config.routes.get("/", new HomeHTMLHandler());
-        config.routes.get("/fahrten", new FahrtenListeHTMLHandler());
-        config.routes.get("/fahrten/id", new FahrtenIdHTMLHandler());
-        config.routes.get("/kategorien", new KategotrienHTMLHandler());
+        config.routes.get("/", new HomeHTMLHandler(sm));
+        config.routes.get("/fahrten", new FahrtenListeHTMLHandler(sm));
+        config.routes.get("/fahrten/id", new FahrtenIdHTMLHandler(sm));
+        config.routes.get("/kategorien", new KategotrienHTMLHandler(sm));
+        config.routes.post("/verbinden", new VerbindenHandler("/", sm));
+        config.routes.post("/fahrten/verbinden", new VerbindenHandler("/fahrten", sm));
+        config.routes.post("/kategorien/verbinden", new VerbindenHandler("/kategorien", sm));
 
         // GET/POST
         /* config.routes.get("/schueler/add", new SchuelerAddHandler());
