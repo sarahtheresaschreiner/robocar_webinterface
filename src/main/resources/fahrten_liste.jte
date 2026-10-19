@@ -1,5 +1,6 @@
 @param boolean verbunden
 @param int status
+@param String[][] fahrten
 
 <!DOCTYPE html>
 <html lang="de">
@@ -94,7 +95,26 @@
     <!-- Hauptbereich -->
     <main class="ml-48 pt-20">
         <div class="p-6 mt-4 mb-4 mr-4 ml-6 border rounded-xl border-purple-300">
-            inhalt Fahrtenliste
+            <table class="text-left w-full table-auto border-collapse">
+                <thead>
+                    <tr>
+                        <th class="border-b border-gray-400 px-4 py-2">Datum</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Uhrzeit</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Dauer</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Ziel erreicht</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for(String[] fahrt : fahrten)
+                        <tr class="hover:bg-purple-50" role="link" onclick="window.location.href='/fahrten/${fahrt[0]}'">
+                            <td class="border-b border-gray-400 px-4 py-2">${fahrt[1]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${fahrt[2]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${fahrt[3]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${fahrt[4]}</td>
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
         </div>
     </main>
 </body>

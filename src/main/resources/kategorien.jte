@@ -93,6 +93,26 @@
     <main class="ml-48 pt-20">
         <div class="p-6 mt-4 mb-4 mr-4 ml-6 border rounded-xl border-purple-300">
             inhalt Kategorien
+            <!-- <table>
+                <thead>
+                    <tr>
+                        <th>Datum</th>
+                        <th>Uhrzeit</th>
+                        <th>Dauer</th>
+                        <th>Ziel erreicht</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for(String[] fahrt : fahrten)
+                        <tr>
+                            <td>${fahrt[0]}</td>
+                            <td>${fahrt[1]}</td>
+                            <td>${fahrt[2]}</td>
+                            <td>${fahrt[3]}</td>
+                        </tr>
+                    @endfor
+                </tbody>
+            </table> -->
         </div>
     </main>
 </body>

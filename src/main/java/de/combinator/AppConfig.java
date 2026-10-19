@@ -31,6 +31,9 @@ public class AppConfig implements Consumer<JavalinConfig>{
         config.routes.post("/verbinden", new VerbindenHandler("/", sm));
         config.routes.post("/fahrten/verbinden", new VerbindenHandler("/fahrten", sm));
         config.routes.post("/kategorien/verbinden", new VerbindenHandler("/kategorien", sm));
+        config.routes.post("/trennen", new TrennenHandler(sm));
+        config.routes.post("/fahrt_starten", new FahrtStartenHandler(sm));
+        config.routes.post("/fahrt_stoppen", new FahrtStoppenHandler(sm));
 
         // GET/POST
         /* config.routes.get("/schueler/add", new SchuelerAddHandler());

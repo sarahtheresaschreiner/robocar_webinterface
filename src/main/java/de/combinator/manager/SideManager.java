@@ -4,6 +4,8 @@ public class SideManager{
     
     private int status = 0;
     private boolean verbunden = false;
+    private boolean faehrt = false;
+
     private String[][] logListe = {
                 {"[15:00:00]", "INFO", "Server gestartet"},
                 {"[15:00:01]", "INFO", "Verbindung zum RoboCar hergestellt"},
@@ -49,7 +51,38 @@ public class SideManager{
     }
 
     public void trennen(){
+        fahrtStoppen();
         verbunden = false;
+        
+    }
+
+    public void fahrtStarten(){
+        if(!verbunden){
+            return;
+        }
+        faehrt = true;
+    }
+
+    public void fahrtStoppen(){
+        if(!verbunden){
+            return;
+        }
+        faehrt = false;
+    }
+
+    public boolean faehrt(){
+        return faehrt;
+    }
+
+    public String[][] getFahrten(){
+        String[][] fahrten = {
+            {"0", "10.10.2026", "15:10:09", "1:45 min", "Ja"},
+            {"1", "11.10.2026", "15:10:09", "1:45 min", "Ja"},
+            {"2", "12.10.2026", "15:10:09", "1:45 min", "Ja"},
+            {"3", "13.10.2026", "15:10:09", "1:45 min", "Ja"},
+            {"4", "14.10.2026", "15:10:09", "1:45 min", "Ja"},
+        };
+        return fahrten;
     }
 
 }

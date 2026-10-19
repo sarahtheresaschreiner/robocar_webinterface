@@ -1,6 +1,7 @@
 @param boolean verbunden
 @param int status
 @param String[][] logs
+@param boolean faehrt
 
 <!DOCTYPE html>
 <html lang="de">
@@ -71,7 +72,14 @@
                             <span class="h-3 w-3 rounded-full bg-gray-500"></span>
                             <span class="h-3 w-3 rounded-full bg-green-500"></span>
                         </div>
-                        <span class="text-green-500 font-bold">Running</span>
+                        <span class="text-green-500 font-bold">
+                            @if (faehrt)
+                            Fahrzeug fährt
+                            @endif
+                            @if (!faehrt)
+                            Bereit
+                            @endif
+                        </span>
                     </div>
                 @endif
                 <!--Verbunden?-->
@@ -95,6 +103,28 @@
 
     <!-- Hauptbereich -->
     <main class="ml-48 pt-20">
+        @if (verbunden)
+        <div class="flex justify-between pl-6 pr-6 pt-4">
+            @if (!faehrt)
+            <form action="\fahrt_starten" method="post">
+                <button class="bg-green-400  p-1 ml-2 rounded-lg font-bold text-green-800">
+                    Fahrt starten
+                </button>
+            </form>
+            @endif
+            @if (faehrt)
+            <form action="\fahrt_stoppen" method="post">
+                <button class="bg-red-200 p-1 ml-2 rounded-lg font-bold text-red-600">
+                    Fahrt STOPPEN
+                </button>
+            </form>
+            @endif
+            <form action="\trennen" method="post">
+                <button class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700">
+                    Trennen
+                </button>
+            </form>
+        </div>
         <div class="p-6 mt-4 mb-4 mr-4 ml-6 border rounded-xl border-purple-300">
             <div class="flex items-center justify-between">
                 <h2 class="text-purple-700 text-xl font-bold">Logs</h2>
@@ -106,7 +136,7 @@
                 </select>
             </div>
 
-            <div id="log-output" class="mt-4 h-[calc(100vh-13rem)] max-h-[calc(100vh-13rem)] min-h-48 overflow-auto bg-black p-4 text-white">
+            <div id="log-output" class="mt-4 h-[calc(100vh-16rem)] max-h-[calc(100vh-16rem)] min-h-48 overflow-auto bg-black p-4 text-white">
                 @for (String[] log : logs)
                     <div class="mb-1 grid grid-cols-[6rem_5rem_1fr] gap-2 font-mono" data-level="${log[1]}">
                         <span class="text-gray-400">${log[0]}</span>
@@ -116,6 +146,7 @@
                 @endfor
             </div>
         </div>
+        @endif
     </main>
 
     <script>
