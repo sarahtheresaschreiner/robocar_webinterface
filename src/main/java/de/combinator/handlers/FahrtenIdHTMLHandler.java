@@ -27,15 +27,10 @@ public class FahrtenIdHTMLHandler implements Handler{
         Map<String, Object> model = new HashMap<>();
         int id = Integer.parseInt(ctx.pathParam("id"));
         Fahrt mFahrt = sm.getFahrt(id);
+        
         String[][] fahrtLogs = sm.getFahrtLogs(id);
-
-        String dauer = "" + (((mFahrt.dauer) - (mFahrt.dauer % 60))/60) + ":" + (mFahrt.dauer % 60) + "min";
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
-        String datum = Instant.ofEpochMilli(Long.parseLong(mFahrt.startTimestamp))
-                .atZone(ZoneId.systemDefault())
-                .format(formatter);
-
+        String dauer = sm.SekundenToMinuten(mFahrt.dauer) + " min";
+        String datum = sm.TimestampToDatum(mFahrt.startTimestamp) + " " + sm.TimestampToUhrzeit(mFahrt.startTimestamp);
         String erfolgreich;
         if(mFahrt.erfolgreich){
             erfolgreich = "Ja";

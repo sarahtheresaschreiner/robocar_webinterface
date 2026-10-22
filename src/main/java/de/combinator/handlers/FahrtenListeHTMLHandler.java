@@ -24,7 +24,7 @@ public class FahrtenListeHTMLHandler implements Handler{
         Map<String, Object> model = new HashMap<>(); 
         model.put("verbunden", sm.isVerbunden());                  // ob das ESP mit dem Server verbunden ist
         model.put("status", sm.getStatus());                   // fehler, warnung, gruen
-        model.put("fahrten", sm.getFahrten());
+        model.put("fahrten", sm.getFahrtenListe());
         ctx.render("fahrten_liste.jte", model);
     }
 }

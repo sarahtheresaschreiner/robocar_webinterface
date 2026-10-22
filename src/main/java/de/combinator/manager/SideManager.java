@@ -1,5 +1,8 @@
 package de.combinator.manager;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 import de.combinator.database.FahrtenDatenbankManager;
@@ -15,27 +18,7 @@ public class SideManager{
     private boolean faehrt = false;
     private FahrtenDatenbankManager dbManager;
 
-    private String[][] logListe = {
-                {"[15:00:00]", "INFO", "Server gestartet"},
-                {"[15:00:01]", "INFO", "Verbindung zum RoboCar hergestellt"},
-                {"[15:00:03]", "INFO", "Sensoren initialisiert"},
-                {"[15:00:05]", "WARNUNG", "Akkustand unter 30 Prozent"},
-                {"[15:00:08]", "INFO", "Fahrt gestartet"},
-                {"[15:00:12]", "FEHLER", "Hindernis erkannt - Fahrt gestoppt"},
-                {"[15:00:14]", "INFO", "Warte auf neuen Fahrbefehl"},
-                {"[15:00:01]", "INFO", "Verbindung zum RoboCar hergestellt"},
-                {"[15:00:03]", "INFO", "Sensoren initialisiert"},
-                {"[15:00:05]", "WARNUNG", "Akkustand unter 30 Prozent"},
-                {"[15:00:08]", "INFO", "Fahrt gestartet"},
-                {"[15:00:12]", "FEHLER", "Hindernis erkannt - Fahrt gestoppt"},
-                {"[15:00:14]", "INFO", "Warte auf neuen Fahrbefehl"},
-                {"[15:00:01]", "INFO", "Verbindung zum RoboCar hergestellt"},
-                {"[15:00:03]", "INFO", "Sensoren initialisiert"},
-                {"[15:00:05]", "WARNUNG", "Akkustand unter 30 Prozent"},
-                {"[15:00:08]", "INFO", "Fahrt gestartet"},
-                {"[15:00:12]", "FEHLER", "Hindernis erkannt - Fahrt gestoppt"},
-                {"[15:00:14]", "INFO", "Warte auf neuen Fahrbefehl"}
-    };
+    private ArrayList<Log> currentLogs = new ArrayList<>();
     
     public static final int GRUEN = 0;
     public static final int WARNUNG = 1;
@@ -43,6 +26,30 @@ public class SideManager{
 
     public SideManager(){
         dbManager = new FahrtenDatenbankManager();
+        addBeispielCurrentLogs();
+    }
+
+    private void addBeispielCurrentLogs() {
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
+        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
     }
 
     public int getStatus() {
@@ -53,11 +60,17 @@ public class SideManager{
         return verbunden;
     }
 
-    public String[][] getLogListe() {
-        return logListe;
+    public String[][] getCurrentLogListeString() {
+        String[][] logStrings = new String[currentLogs.size()][3];
+        for (int i = 0; i < currentLogs.size(); i++) {
+            logStrings[i] = prepareLogString(currentLogs.get(i));
+        }
+        return logStrings;
     }
 
-    
+    public void addCurrentLog(Log l){
+        currentLogs.add(l);
+    }
 
     public void verbinden(){
         verbunden = true;
@@ -87,23 +100,79 @@ public class SideManager{
         return faehrt;
     }
 
-    public String[][] getFahrten(){
-        String[][] fahrten = {
-            {"0", "10.10.2026", "15:10:09", "1:45 min", "Ja"},
-            {"1", "11.10.2026", "15:10:09", "1:45 min", "Ja"},
-            {"2", "12.10.2026", "15:10:09", "1:45 min", "Ja"},
-            {"3", "13.10.2026", "15:10:09", "1:45 min", "Ja"},
-            {"4", "14.10.2026", "15:10:09", "1:45 min", "Ja"},
-        };
+    public String[][] getFahrtenListe(){
+        ArrayList<Fahrt> f = dbManager.getAllFahrt();
+        String[][] fahrten = new String[f.size()][5];
+
+        for (int i = 0; i < f.size(); i++) {
+            fahrten[i][0] = "" + f.get(i).id;
+            fahrten[i][1] = TimestampToDatum(f.get(i).startTimestamp);
+            fahrten[i][2] = TimestampToUhrzeit(f.get(i).startTimestamp);
+            fahrten[i][3] = SekundenToMinuten(f.get(i).dauer) + " min";
+            if(f.get(i).erfolgreich){
+                fahrten[i][4] = "Ja";
+            }else{
+                fahrten[i][4] = "Nein";
+            } 
+        }
         return fahrten;
     }
 
+    public String SekundenToMinuten(int dauer) {
+        String zeit = "" + (((dauer) - (dauer % 60))/60) + ":";
+        int sekunden = dauer % 60;
+        if(sekunden < 10){
+            zeit += "0" + sekunden;
+        }else{
+            zeit += sekunden;
+        }
+        return zeit;
+    }
+
+    public String TimestampToDatum(String timestamp) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        String datum = Instant.ofEpochMilli(Long.parseLong(timestamp))
+                .atZone(ZoneId.systemDefault())
+                .format(formatter);
+        return datum;
+    }
+
     public Fahrt getFahrt(int id){
-        return new Fahrt(id, 150, Long.toString(System.currentTimeMillis()), true);
+        Fahrt f = dbManager.getFahrtById(id);
+        return f;
     }
 
     public String[][] getFahrtLogs(int id){
-        return logListe;
+        ArrayList<Log> logs = dbManager.getLogByFahrtId(id);
+        String[][] logStrings = new String[logs.size()][3];
+        for (int i = 0; i < logs.size(); i++) {
+            logStrings[i] = prepareLogString(logs.get(i));
+        }
+        return logStrings;
+    }
+
+    public String[] prepareLogString(Log log) {
+        String[] l = new String[3];
+        l[0] = "[" + TimestampToUhrzeit(log.timestamp) + "]";
+
+        int code = log.codeId;
+        Code c = dbManager.getCodeById(code);
+        l[1] = dbManager.getKategorieById(c.kategorieId).bezeichnung;
+        if(log.zusatz != null){
+            l[2] = c.bezeichnung + "; " + log.zusatz;
+        }else{
+            l[2] = c.bezeichnung;
+        }
+
+        return l;
+    }
+
+    public String TimestampToUhrzeit(String timestamp){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        String datum = Instant.ofEpochMilli(Long.parseLong(timestamp))
+                .atZone(ZoneId.systemDefault())
+                .format(formatter);
+        return datum;
     }
 
     public String[][] getKategorien(){
@@ -131,7 +200,7 @@ public class SideManager{
         return codes;
     }
 
-    private String calcCode(int codeNr, int kategorieId) {
+    public String calcCode(int codeNr, int kategorieId) {
         String code = dbManager.getKategorieById(kategorieId).nr + "";
         if(codeNr<10){
             code += "00" + codeNr;
@@ -141,6 +210,18 @@ public class SideManager{
             code += "" + codeNr;
         }
         return code;
+    }
+
+    public int getPrefixCode(String code){
+        return Integer.parseInt("" + code.charAt(0));
+    }
+
+    public int getSufixCode(String code){
+        code = code.substring(1);
+        while (code.startsWith("0")){
+            code = code.substring(1);
+        }
+        return Integer.parseInt(code);
     }
 
     public void addBeispielDaten(){

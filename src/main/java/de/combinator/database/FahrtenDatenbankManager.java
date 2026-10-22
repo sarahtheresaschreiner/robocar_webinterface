@@ -423,7 +423,7 @@ public class FahrtenDatenbankManager {
                 Fahrt f = new Fahrt();
                 f.id = rs.getInt("id");
                 f.dauer = rs.getInt("dauerInSek");
-                f.startTimestamp = rs.getString("timestamp");
+                f.startTimestamp = rs.getString("startTimestamp");
                 f.erfolgreich = rs.getBoolean("erfolgreich");
                 return f;
             }
@@ -503,9 +503,40 @@ public class FahrtenDatenbankManager {
                 Fahrt f = new Fahrt();
                 f.id = rs.getInt("id");
                 f.dauer = rs.getInt("dauerInSek");
-                f.startTimestamp = rs.getString("timestamp");
+                f.startTimestamp = rs.getString("startTimestamp");
                 f.erfolgreich = rs.getBoolean("erfolgreich");
                 list.add(f);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Fehler beim Abrufen aller", e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+        return list;
+    }
+
+    public ArrayList<Log> getLogByFahrtId(int id) {
+        ArrayList<Log> list = new ArrayList<>(getNumberOfLog());
+
+        Connection conn = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        try {
+            conn = getConnection();
+            stmt = conn.prepareStatement("SELECT * FROM log WHERE fahrt = ?");
+            stmt.setInt(1, id);
+            rs = stmt.executeQuery(); // Ergebnis = eine Tabelle mit allen Zeilen
+
+            // rs.next() springt zur nächsten Zeile und gibt true zurück, solange es eine gibt.
+            // → Schleife läuft einmal pro Datenbankzeile.
+            while (rs.next()) {
+                Log l = new Log();
+                l.id = rs.getInt("id");
+                l.fahrtId = rs.getInt("fahrt");
+                l.timestamp = rs.getString("timestamp");
+                l.codeId = rs.getInt("code");
+                l.zusatz = rs.getString("zusatz");
+                list.add(l);
             }
         } catch (SQLException e) {
             throw new RuntimeException("Fehler beim Abrufen aller", e);
