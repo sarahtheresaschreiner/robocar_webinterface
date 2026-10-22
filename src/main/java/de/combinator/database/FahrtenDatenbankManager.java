@@ -269,7 +269,7 @@ public class FahrtenDatenbankManager {
         return 0;
     }
 
-    public ArrayList<Code> getAllSchueler() {
+    public ArrayList<Code> getAllCode() {
         ArrayList<Code> list = new ArrayList<>(getNumberOfCode());
 
         Connection conn = null;
