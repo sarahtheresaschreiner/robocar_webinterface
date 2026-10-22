@@ -22,7 +22,8 @@ public class KategotrienHTMLHandler implements Handler{
 
         Map<String, Object> model = new HashMap<>();
         model.put("verbunden", sm.isVerbunden());                  // ob das ESP mit dem Server verbunden ist
-        model.put("status", sm.getStatus());                   // fehler, warnung, gruen
+        model.put("kategorien", sm.getKategorien());
+        model.put("codes", sm.getCodes());
         ctx.render("kategorien.jte", model);
     }
     

@@ -95,4 +95,20 @@ public class SideManager{
         return logListe;
     }
 
+    public String[][] getKategorien(){
+        String[][] kategorien = {{"0", "INFO"}, {"1", "WARNUNG"}, {"2", "FEHLER"}};
+        return kategorien;
+    }
+
+    public String[][] getCodes(){
+        String[][] codes = {
+                {"0001", "INFO", "Hallo"},
+                {"0002", "INFO", "Chö mit Ö"},
+                {"0003", "INFO", "Chicken Nuggets sind panierter Tofu"},
+                {"1001", "WARNUNG", "Also wenn du mich fragst"},
+                {"2001", "FEHLER", "ALARM, ALARM!!!"}
+            };
+        return codes;
+    }
+
 }

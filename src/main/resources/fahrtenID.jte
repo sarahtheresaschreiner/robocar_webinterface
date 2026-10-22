@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Arduino Dashboard</title>
+    <title>RoboCar - Fahrt ${fahrtId}</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -30,7 +30,7 @@
     </style>
 </head>
 
-<body class="h-screen overflow-hidden">
+<body class="h-screen">
 
     <!-- Navigation -->
     <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-purple-300 text-white">
@@ -43,7 +43,7 @@
 
     <!-- Header -->
     <header class="fixed left-0 right-0 top-0 h-20 bg-gray-600 p-4 flex justify-between">
-        <h2 class="text-white text-xl font-bold">RoboCar - Dashboard</h2>
+        <h2 class="text-white text-xl font-bold">RoboCar - Fahrt ${fahrtId}</h2>
         <div class="flex items-center justify-between">
 
             @if (verbunden)
@@ -70,7 +70,6 @@
     <main class="ml-48 pt-20">
         <!-- Daten -->
          <ul class="px-6">
-            <li>Id: ${fahrtId}</li>
             <li>Datum: ${datum}</li>
             <li>Dauer: ${dauer}</li>
             <li>Erfolgreich: ${erfolgreich}</li>
@@ -87,7 +86,7 @@
                 </select>
             </div>
 
-            <div id="log-output" class="mt-4 h-[calc(100vh-16rem)] max-h-[calc(100vh-16rem)] min-h-48 overflow-auto bg-black p-4 text-white">
+            <div id="log-output" class="mt-4 h-[calc(100vh-16rem)] max-h-[calc(100vh-18rem)] min-h-48 overflow-auto bg-black p-4 text-white">
                 @for (String[] log : logs)
                     <div class="mb-1 grid grid-cols-[6rem_5rem_1fr] gap-2 font-mono" data-level="${log[1]}">
                         <span class="text-gray-400">${log[0]}</span>
@@ -104,25 +103,16 @@
         const logOutput = document.getElementById("log-output");
         const filter = document.getElementById("log-filter");
         const logRows = document.querySelectorAll("#log-output [data-level]");
-        const scrollLogsToBottom = () => {
-            logOutput.scrollTop = logOutput.scrollHeight;
-        };
+        
 
         const applyLogFilter = () => {
             logRows.forEach((row) => {
                 const matchesFilter = filter.value === "alle" || row.dataset.level === filter.value;
                 row.style.display = matchesFilter ? "grid" : "none";
             });
-            scrollLogsToBottom();
         };
         filter.addEventListener("change", applyLogFilter);
         applyLogFilter();
-
-        new MutationObserver(scrollLogsToBottom).observe(logOutput, {
-            childList: true,
-            subtree: true,
-            characterData: true
-        });
     </script>
 
 </body>

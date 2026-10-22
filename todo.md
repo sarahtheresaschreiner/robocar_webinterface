@@ -29,16 +29,16 @@
 
 ## HTML-Seiten
 
-- [] Home-Seite
+- [x] Home-Seite
     - [x] Schön-Design
-    - [] Dummy-Funktion/Daten
-- [] Fahrten
+    - [x] Dummy-Funktion/Daten
+- [x] Fahrten
     - [x] Schön-Design
-    - [] Dummy-Funktion/Daten
-- [] Fahrten/{id}
-    - [] Design
-- [] Kategorien
-    - [] Design
+    - [x] Dummy-Funktion/Daten
+- [x] Fahrten/{id}
+    - [x] Design
+- [x] Kategorien
+    - [x] Design
 
 ## Datenbank-Funktionen auf die Webseite bringen
 

@@ -1,5 +1,6 @@
 @param boolean verbunden
-@param int status
+@param String[][] codes
+@param String[][] kategorien
 
 <!DOCTYPE html>
 <html lang="de">
@@ -7,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Arduino Dashboard</title>
+    <title>RoboCar - Kategorien & Codes</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -21,10 +22,13 @@
         .nav-link-shadow {
             text-shadow: 0 0 12px rgb(0 0 0 / 100%), 0 0 4px rgb(0 0 0 / 100%);
         }
+        .table-no-last-row-border tbody tr:last-child td {
+            border-bottom: none;
+        }
     </style>
 </head>
 
-<body class="h-screen overflow-hidden">
+<body class="h-screen">
 
     <!-- Navigation -->
     <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-cyan-200 text-white">
@@ -41,37 +45,6 @@
         <div class="flex items-center justify-between">
 
             @if (verbunden)
-                @if (status==2)
-                    <div class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-24">
-                        <div class="flex flex-col gap-1">
-                            <span class="h-3 w-3 rounded-full bg-red-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                        </div>
-                        <span class="text-red-600 font-bold">Fehler</span>
-                    </div>
-                @endif
-                @if (status==1)
-                    <div class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-24">
-                        <div class="flex flex-col gap-1">
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-yellow-400"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                        </div>
-                        <span class="text-yellow-600 font-bold">Warnung</span>
-                    </div>
-                @endif
-                @if (status==0)
-                    <div class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-24">
-                        <div class="flex flex-col gap-1">
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-green-500"></span>
-                        </div>
-                        <span class="text-green-500 font-bold">Running</span>
-                    </div>
-                @endif
-                <!--Verbunden?-->
                 <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold">
                     ● Connected
                 </div>
@@ -91,28 +64,48 @@
 
     <!-- Hauptbereich -->
     <main class="ml-48 pt-20">
-        <div class="p-6 mt-4 mb-4 mr-4 ml-6 border rounded-xl border-purple-300">
-            inhalt Kategorien
-            <!-- <table>
+        <div class="p-6 mt-4 mb-4 mr-4 ml-6">
+            <table class="table-no-last-row-border text-left w-full table-auto border border-separate border-spacing-0 rounded-xl border-purple-300 mb-6">
+                <caption class="caption-top text-xl mb-2 font-bold">
+                    Kategorien
+                </caption>
                 <thead>
                     <tr>
-                        <th>Datum</th>
-                        <th>Uhrzeit</th>
-                        <th>Dauer</th>
-                        <th>Ziel erreicht</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Prefix</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Bezeichnung</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @for(String[] fahrt : fahrten)
+                    @for(String[] k : kategorien)
                         <tr>
-                            <td>${fahrt[0]}</td>
-                            <td>${fahrt[1]}</td>
-                            <td>${fahrt[2]}</td>
-                            <td>${fahrt[3]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${k[0]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${k[1]}</td>
                         </tr>
                     @endfor
                 </tbody>
-            </table> -->
+            </table>
+
+            <table class="table-no-last-row-border text-left w-full table-auto border border-separate border-spacing-0 rounded-xl border-purple-300">
+                <caption class="caption-top text-xl pb-2 font-bold">
+                    Codes
+                </caption>
+                <thead>
+                    <tr>
+                        <th class="border-b border-gray-400 px-4 py-2">Code</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Kategorie</th>
+                        <th class="border-b border-gray-400 px-4 py-2">Bezeichnung</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for(String[] c : codes)
+                        <tr>
+                            <td class="border-b border-gray-400 px-4 py-2">${c[0]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${c[1]}</td>
+                            <td class="border-b border-gray-400 px-4 py-2">${c[2]}</td>
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
         </div>
     </main>
 </body>
