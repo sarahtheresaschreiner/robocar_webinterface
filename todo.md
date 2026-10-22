@@ -33,7 +33,7 @@
     - [x] Schön-Design
     - [] Dummy-Funktion/Daten
 - [] Fahrten
-    - [] Schön-Design
+    - [x] Schön-Design
     - [] Dummy-Funktion/Daten
 - [] Fahrten/{id}
     - [] Design

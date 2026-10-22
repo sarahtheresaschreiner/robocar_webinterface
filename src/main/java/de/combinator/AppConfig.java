@@ -26,7 +26,7 @@ public class AppConfig implements Consumer<JavalinConfig>{
     {
         config.routes.get("/", new HomeHTMLHandler(sm));
         config.routes.get("/fahrten", new FahrtenListeHTMLHandler(sm));
-        config.routes.get("/fahrten/id", new FahrtenIdHTMLHandler(sm));
+        config.routes.get("/fahrten/{id}", new FahrtenIdHTMLHandler(sm));
         config.routes.get("/kategorien", new KategotrienHTMLHandler(sm));
         config.routes.post("/verbinden", new VerbindenHandler("/", sm));
         config.routes.post("/fahrten/verbinden", new VerbindenHandler("/fahrten", sm));
@@ -34,6 +34,7 @@ public class AppConfig implements Consumer<JavalinConfig>{
         config.routes.post("/trennen", new TrennenHandler(sm));
         config.routes.post("/fahrt_starten", new FahrtStartenHandler(sm));
         config.routes.post("/fahrt_stoppen", new FahrtStoppenHandler(sm));
+        config.routes.post("/fahrten/{id}/verbinden", new VerbindenHandler("/fahrten/{id}", sm));
 
         // GET/POST
         /* config.routes.get("/schueler/add", new SchuelerAddHandler());

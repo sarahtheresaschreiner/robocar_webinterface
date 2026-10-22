@@ -22,6 +22,10 @@ public class VerbindenHandler implements Handler{
     @Override
     public void handle(@NotNull Context ctx) throws Exception {
         sm.verbinden();
+        if (redirectRoute.contains("{id}")) {
+            ctx.redirect(redirectRoute.replace("{id}", ctx.pathParam("id")));
+            return;
+        }
         ctx.redirect(redirectRoute);
     }
 }

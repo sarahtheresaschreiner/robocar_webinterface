@@ -1,27 +1,129 @@
-@param String zweck
+@param String dauer
+@param String datum
+@param String erfolgreich 
+@param String fahrtId
+@param String[][] logs
+@param boolean verbunden
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+    <title>Arduino Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-            line-height: 1.5;
+        .nav-link {
+            text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+            transition: text-shadow 300ms;
+        }
+
+        .nav-link:hover {
+            text-shadow: 0 0 8px rgb(0 0 0 / 80%);
+        }
+
+        .nav-link-shadow {
+            text-shadow: 0 0 12px rgb(0 0 0 / 100%), 0 0 4px rgb(0 0 0 / 100%);
         }
     </style>
 </head>
-<body>
-    <h1>Hello, World!</h1>
-    
 
-    <h2>Zweck dieser Seite: ${zweck}</h2>
+<body class="h-screen overflow-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-purple-300 text-white">
+        <ul>
+            <li class="mb-3"><a href="/" class="nav-link">Übersicht</a></li>
+            <li class="mb-3"><a href="/fahrten" class="nav-link">Fahrten</a></li>
+            <li class="mb-3"><a href="/kategorien" class="nav-link">Kategorien & Log-Codes</a></li>
+        </ul>
+    </nav>
+
+    <!-- Header -->
+    <header class="fixed left-0 right-0 top-0 h-20 bg-gray-600 p-4 flex justify-between">
+        <h2 class="text-white text-xl font-bold">RoboCar - Dashboard</h2>
+        <div class="flex items-center justify-between">
+
+            @if (verbunden)
+                <!--Verbunden?-->
+                <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold">
+                    ● Connected
+                </div>
+            @else
+                <form action="/fahrten/${fahrtId}/verbinden" method="post">
+                    <button class="bg-purple-700 rounded-lg p-1 text-purple-100 font-bold w-32 flex items-center justify-center">
+                        + Verbinden
+                    </button>
+                </form>
+                <!--Verbunden?-->
+                <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700">
+                    ● Disconnected
+                </div>
+            @endif
+        </div>
+    </header>
+
+
+    <!-- Hauptbereich -->
+    <main class="ml-48 pt-20">
+        <!-- Daten -->
+         <ul class="px-6">
+            <li>Id: ${fahrtId}</li>
+            <li>Datum: ${datum}</li>
+            <li>Dauer: ${dauer}</li>
+            <li>Erfolgreich: ${erfolgreich}</li>
+         </ul>
+        <!-- Log -->
+        <div class="p-6 mt-4 mb-4 mr-4 ml-6 border rounded-xl border-purple-300">
+            <div class="flex items-center justify-between">
+                <h2 class="text-purple-700 text-xl font-bold">Logs</h2>
+                <select id="log-filter" class="border rounded-lg p-2">
+                    <option value="alle">Alle</option>
+                    <option value="INFO">Info</option>
+                    <option value="WARNUNG">Warnung</option>
+                    <option value="FEHLER">Fehler</option>
+                </select>
+            </div>
+
+            <div id="log-output" class="mt-4 h-[calc(100vh-16rem)] max-h-[calc(100vh-16rem)] min-h-48 overflow-auto bg-black p-4 text-white">
+                @for (String[] log : logs)
+                    <div class="mb-1 grid grid-cols-[6rem_5rem_1fr] gap-2 font-mono" data-level="${log[1]}">
+                        <span class="text-gray-400">${log[0]}</span>
+                        <span class="font-bold">${log[1]}</span>
+                        <span>${log[2]}</span>
+                    </div>
+                @endfor
+            </div>
+        </div>
+       
+    </main>
+
+    <script>
+        const logOutput = document.getElementById("log-output");
+        const filter = document.getElementById("log-filter");
+        const logRows = document.querySelectorAll("#log-output [data-level]");
+        const scrollLogsToBottom = () => {
+            logOutput.scrollTop = logOutput.scrollHeight;
+        };
+
+        const applyLogFilter = () => {
+            logRows.forEach((row) => {
+                const matchesFilter = filter.value === "alle" || row.dataset.level === filter.value;
+                row.style.display = matchesFilter ? "grid" : "none";
+            });
+            scrollLogsToBottom();
+        };
+        filter.addEventListener("change", applyLogFilter);
+        applyLogFilter();
+
+        new MutationObserver(scrollLogsToBottom).observe(logOutput, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    </script>
 
 </body>
 </html>

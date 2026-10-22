@@ -5,4 +5,17 @@ public class Fahrt {
     public int dauer;
     public String startTimestamp;
     public boolean erfolgreich;
+
+    public Fahrt(int id, int dauer, String startTimestamp, boolean erfolgreich) {
+        this.id = id;
+        this.dauer = dauer;
+        this.startTimestamp = startTimestamp;
+        this.erfolgreich = erfolgreich;
+    }
+
+    public Fahrt(){
+        
+    }
+
+    
 }

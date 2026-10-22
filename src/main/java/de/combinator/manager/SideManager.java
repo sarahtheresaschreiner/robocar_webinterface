@@ -1,5 +1,7 @@
 package de.combinator.manager;
 
+import de.combinator.models.Fahrt;
+
 public class SideManager{
     
     private int status = 0;
@@ -83,6 +85,14 @@ public class SideManager{
             {"4", "14.10.2026", "15:10:09", "1:45 min", "Ja"},
         };
         return fahrten;
+    }
+
+    public Fahrt getFahrt(int id){
+        return new Fahrt(id, 150, Long.toString(System.currentTimeMillis()), true);
+    }
+
+    public String[][] getFahrtLogs(int id){
+        return logListe;
     }
 
 }
