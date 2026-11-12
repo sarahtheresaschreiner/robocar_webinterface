@@ -24,6 +24,8 @@ public class AppConfig implements Consumer<JavalinConfig>{
 
     public void accept(JavalinConfig config)
     {
+        config.staticFiles.add("public", io.javalin.http.staticfiles.Location.CLASSPATH);
+
         config.routes.get("/", new HomeHTMLHandler(sm));
         config.routes.get("/fahrten", new FahrtenListeHTMLHandler(sm));
         config.routes.get("/fahrten/{id}", new FahrtenIdHTMLHandler(sm));
@@ -35,6 +37,15 @@ public class AppConfig implements Consumer<JavalinConfig>{
         config.routes.post("/fahrt_starten", new FahrtStartenHandler(sm));
         config.routes.post("/fahrt_stoppen", new FahrtStoppenHandler(sm));
         config.routes.post("/fahrten/{id}/verbinden", new VerbindenHandler("/fahrten/{id}", sm));
+
+        config.routes.ws("/car", ws -> {
+            CarWebSocketHandler handler = new CarWebSocketHandler(sm);
+
+            ws.onConnect(handler::onConnect);
+            ws.onMessage(handler::onMessage);
+            ws.onClose(handler::onClose);
+            ws.onError(handler::onError);
+        });
 
         // GET/POST
         /* config.routes.get("/schueler/add", new SchuelerAddHandler());

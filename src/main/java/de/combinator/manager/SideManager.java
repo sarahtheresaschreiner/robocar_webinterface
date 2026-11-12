@@ -10,11 +10,12 @@ import de.combinator.models.Code;
 import de.combinator.models.Fahrt;
 import de.combinator.models.Kategorie;
 import de.combinator.models.Log;
+import io.javalin.websocket.WsContext;
 
 public class SideManager{
     
     private int status = 0;
-    private boolean verbunden = false;
+    private boolean verbunden = true;
     private boolean faehrt = false;
     private FahrtenDatenbankManager dbManager;
 
@@ -23,6 +24,15 @@ public class SideManager{
     public static final int GRUEN = 0;
     public static final int WARNUNG = 1;
     public static final int FEHLER = 2;
+    private WsContext ctx = null;
+
+    public WsContext getCtx() {
+        return ctx;
+    }
+
+    public void setCtx(WsContext ctx) {
+        this.ctx = ctx;
+    }
 
     public SideManager(){
         dbManager = new FahrtenDatenbankManager();
@@ -87,6 +97,7 @@ public class SideManager{
             return;
         }
         faehrt = true;
+        ctx.send("START");
     }
 
     public void fahrtStoppen(){
@@ -94,6 +105,7 @@ public class SideManager{
             return;
         }
         faehrt = false;
+        ctx.send("STOP");
     }
 
     public boolean faehrt(){
@@ -255,6 +267,21 @@ public class SideManager{
                 dbManager.addLog(new Log(i, Long.toString(System.currentTimeMillis()), j, null));
             }
         }  
+    }
+
+    public void sendCar(WsContext ctx) {
+        boolean status = false;
+        while(verbunden){
+            if(status == faehrt){
+                continue;
+            }
+            if(faehrt==true){
+                ctx.send("START");
+            }else if(faehrt==false){
+                ctx.send("STOP");
+            }
+            status = faehrt;
+        }
     }
 
 }

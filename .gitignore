@@ -2,6 +2,7 @@
 /target/
 /bin/
 /jte-classes/
+/node_modules/
 
 # Logs
 *.log

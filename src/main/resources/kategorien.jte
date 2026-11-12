@@ -10,7 +10,7 @@
 
     <title>RoboCar - Kategorien & Codes</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="/tailwind.css" rel="stylesheet">
     <style>
         .nav-link {
             text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
