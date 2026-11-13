@@ -15,8 +15,7 @@ public class CarWebSocketHandler {
 
     public void onConnect(WsContext ctx) {
         System.out.println("Auto verbunden");
-        ctx.send("Welcome");
-        sm.setCtx(ctx);
+        sm.carConnected(ctx);
     }
 
     public void onMessage(WsMessageContext ctx) {
@@ -25,10 +24,12 @@ public class CarWebSocketHandler {
 
     public void onClose(WsContext ctx) {
         System.out.println("Auto getrennt");
+        sm.carDisconnected(ctx);
     }
 
     public void onError(WsContext ctx) {
         System.out.println("WebSocket-Fehler!");
+        sm.carDisconnected(ctx);
     }
 
 

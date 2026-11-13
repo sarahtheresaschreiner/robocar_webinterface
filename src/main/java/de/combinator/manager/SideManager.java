@@ -4,6 +4,9 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+import java.io.IOException;
 
 import de.combinator.database.FahrtenDatenbankManager;
 import de.combinator.models.Code;
@@ -13,9 +16,10 @@ import de.combinator.models.Log;
 import io.javalin.websocket.WsContext;
 
 public class SideManager{
-    
+
     private int status = 0;
-    private boolean verbunden = true;
+    private boolean verbundenWLAN = false;
+    private boolean verbundenAUTO = false;
     private boolean faehrt = false;
     private FahrtenDatenbankManager dbManager;
 
@@ -26,11 +30,7 @@ public class SideManager{
     public static final int FEHLER = 2;
     private WsContext ctx = null;
 
-    public WsContext getCtx() {
-        return ctx;
-    }
-
-    public void setCtx(WsContext ctx) {
+    private void setCtx(WsContext ctx) {
         this.ctx = ctx;
     }
 
@@ -67,7 +67,7 @@ public class SideManager{
     }
 
     public boolean isVerbunden() {
-        return verbunden;
+        return verbundenAUTO;
     }
 
     public String[][] getCurrentLogListeString() {
@@ -83,17 +83,100 @@ public class SideManager{
     }
 
     public void verbinden(){
-        verbunden = true;
+        if (verbundenWLAN) {
+            return;
+        }
+        try {
+            requireWindowsWlanSupport();
+            executeNetsh(
+                "Windows konnte die automatische WLAN-Auswahl für „AutoWLAN“ nicht aktivieren.",
+                "set", "profileparameter", "name=AutoWLAN", "connectionmode=auto"
+            );
+            executeNetsh(
+                "Windows konnte das gespeicherte WLAN-Profil „AutoWLAN“ nicht verbinden.",
+                "connect", "name=AutoWLAN"
+            );
+        } catch (IOException e) {
+            e.printStackTrace();
+            return;
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+            return;
+        }
+        verbundenWLAN = true;
     }
 
-    public void trennen(){
-        fahrtStoppen();
-        verbunden = false;
+    private void requireWindowsWlanSupport() throws IOException {
+        if (!System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows")) {
+            throw new IOException("Der automatische WLAN-Wechsel wird nur unter Windows unterstützt.");
+        }
+    }
+
+    private void executeNetsh(String errorMessage, String... arguments) throws IOException, InterruptedException {
+        String[] command = new String[arguments.length + 2];
+        command[0] = "netsh";
+        command[1] = "wlan";
+        System.arraycopy(arguments, 0, command, 2, arguments.length);
+
+        Process process = new ProcessBuilder(command)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start();
+        boolean completed;
+        try {
+            completed = process.waitFor(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            process.destroyForcibly();
+            Thread.currentThread().interrupt();
+            throw e;
+        }
+        if (!completed) {
+            process.destroyForcibly();
+            throw new IOException("Der Windows-WLAN-Wechsel hat nicht rechtzeitig geantwortet.");
+        }
+        if (process.exitValue() != 0) {
+            throw new IOException(errorMessage);
+        }
+    }
+
+    public void carDisconnected(WsContext ctx) {
+        verbundenAUTO = false;
+        ctx= null;
+    }
+
+    public void carConnected(WsContext ctx) {
+        verbundenAUTO = true;
+        setCtx(ctx);
+        ctx.send("Welcome.");
+    }
+
+
+    public void trennen() throws IOException, InterruptedException {
         
+        if (!verbundenWLAN) {
+            return;
+        }
+
+        if(verbundenAUTO){
+            fahrtStoppen();
+            ctx.send("Bye.");
+        }
+        
+
+        requireWindowsWlanSupport();
+        executeNetsh(
+            "Windows konnte die automatische Verbindung zu „AutoWLAN“ nicht deaktivieren.",
+            "set", "profileparameter", "name=AutoWLAN", "connectionmode=manual"
+        );
+        executeNetsh(
+            "Windows konnte die WLAN-Verbindung nicht trennen.",
+            "disconnect"
+        );
+        verbundenWLAN = false;
     }
 
     public void fahrtStarten(){
-        if(!verbunden){
+        if(!verbundenAUTO){
             return;
         }
         faehrt = true;
@@ -101,11 +184,13 @@ public class SideManager{
     }
 
     public void fahrtStoppen(){
-        if(!verbunden){
+        if(!verbundenAUTO){
             return;
         }
+        if(faehrt){
+             ctx.send("STOP");
+        }
         faehrt = false;
-        ctx.send("STOP");
     }
 
     public boolean faehrt(){
@@ -268,20 +353,4 @@ public class SideManager{
             }
         }  
     }
-
-    public void sendCar(WsContext ctx) {
-        boolean status = false;
-        while(verbunden){
-            if(status == faehrt){
-                continue;
-            }
-            if(faehrt==true){
-                ctx.send("START");
-            }else if(faehrt==false){
-                ctx.send("STOP");
-            }
-            status = faehrt;
-        }
-    }
-
 }
