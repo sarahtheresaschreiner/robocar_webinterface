@@ -17,10 +17,14 @@ import io.javalin.websocket.WsContext;
 
 public class SideManager{
 
+    /* Todo
+    - Codes: ungerades ende ohne zusatz, gerades ende mit 
+    - Nachrichten annehmen*/
+
     private int status = 0;
-    private boolean verbundenWLAN = false;
-    private boolean verbundenAUTO = false;
+    private boolean verbunden = false;
     private boolean faehrt = false;
+    private String startTimestamp = null;
     private FahrtenDatenbankManager dbManager;
 
     private ArrayList<Log> currentLogs = new ArrayList<>();
@@ -36,10 +40,10 @@ public class SideManager{
 
     public SideManager(){
         dbManager = new FahrtenDatenbankManager();
-        addBeispielCurrentLogs();
+        // addBeispielCurrentLogs();
     }
 
-    private void addBeispielCurrentLogs() {
+    private void addBeispielCurrentLogs(){
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
@@ -47,8 +51,6 @@ public class SideManager{
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
         addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
@@ -67,23 +69,35 @@ public class SideManager{
     }
 
     public boolean isVerbunden() {
-        return verbundenAUTO;
+        return verbunden;
     }
 
     public String[][] getCurrentLogListeString() {
-        String[][] logStrings = new String[currentLogs.size()][3];
-        for (int i = 0; i < currentLogs.size(); i++) {
-            logStrings[i] = prepareLogString(currentLogs.get(i));
+        return getCurrentLogListeString(0);
+    }
+
+    public String[][] getCurrentLogListeString(int fromIndex) {
+        ArrayList<Log> snapshot;
+        synchronized (currentLogs) {
+            snapshot = new ArrayList<>(currentLogs);
+        }
+
+        int startIndex = Math.max(0, Math.min(fromIndex, snapshot.size()));
+        String[][] logStrings = new String[snapshot.size() - startIndex][3];
+        for (int i = startIndex; i < snapshot.size(); i++) {
+            logStrings[i - startIndex] = prepareLogString(snapshot.get(i));
         }
         return logStrings;
     }
 
     public void addCurrentLog(Log l){
-        currentLogs.add(l);
+        synchronized (currentLogs) {
+            currentLogs.add(l);
+        }
     }
 
     public void verbinden(){
-        if (verbundenWLAN) {
+        if (verbunden) {
             return;
         }
         try {
@@ -103,7 +117,7 @@ public class SideManager{
             e.printStackTrace();
             return;
         }
-        verbundenWLAN = true;
+        verbunden = true;
     }
 
     private void requireWindowsWlanSupport() throws IOException {
@@ -140,12 +154,11 @@ public class SideManager{
     }
 
     public void carDisconnected(WsContext ctx) {
-        verbundenAUTO = false;
+        
         ctx= null;
     }
 
     public void carConnected(WsContext ctx) {
-        verbundenAUTO = true;
         setCtx(ctx);
         ctx.send("Welcome.");
     }
@@ -153,11 +166,11 @@ public class SideManager{
 
     public void trennen() throws IOException, InterruptedException {
         
-        if (!verbundenWLAN) {
+        if (!verbunden) {
             return;
         }
 
-        if(verbundenAUTO){
+        if(verbunden){
             fahrtStoppen();
             ctx.send("Bye.");
         }
@@ -172,25 +185,49 @@ public class SideManager{
             "Windows konnte die WLAN-Verbindung nicht trennen.",
             "disconnect"
         );
-        verbundenWLAN = false;
+        verbunden = false;
     }
 
     public void fahrtStarten(){
-        if(!verbundenAUTO){
+        if(!verbunden){
             return;
         }
+        synchronized (currentLogs) {
+            currentLogs.clear();
+        }
+        startTimestamp = Long.toString(System.currentTimeMillis());
         faehrt = true;
         ctx.send("START");
     }
 
     public void fahrtStoppen(){
-        if(!verbundenAUTO){
+        String now = Long.toString(System.currentTimeMillis());
+        if(!verbunden){
             return;
         }
         if(faehrt){
-             ctx.send("STOP");
+             ctx.send("STOPP");
         }
         faehrt = false;
+        int dauer = berechneDauer(startTimestamp, now);
+        Fahrt f = new Fahrt(dauer, startTimestamp, false);
+        dbManager.addFahrt(f);
+        int idFahrt = dbManager.getFahrtIdByStartTimestamp(startTimestamp);
+        ArrayList<Log> logsToSave;
+        synchronized (currentLogs) {
+            logsToSave = new ArrayList<>(currentLogs);
+            currentLogs.clear();
+        }
+        for (Log log : logsToSave) {
+            log.fahrtId = idFahrt;
+            dbManager.addLog(log);
+        }
+        startTimestamp = null;
+    }
+
+    private int berechneDauer(String start, String now) {
+        long dauerMillis = Long.parseLong(now) - Long.parseLong(start);
+        return Math.toIntExact(Math.round(dauerMillis / 1000.0));
     }
 
     public boolean faehrt(){
@@ -255,8 +292,8 @@ public class SideManager{
         int code = log.codeId;
         Code c = dbManager.getCodeById(code);
         l[1] = dbManager.getKategorieById(c.kategorieId).bezeichnung;
-        if(log.zusatz != null){
-            l[2] = c.bezeichnung + "; " + log.zusatz;
+        if(log.zusatz != null && !(log.zusatz.equals(""))){
+            l[2] = c.bezeichnung + ": " + log.zusatz;
         }else{
             l[2] = c.bezeichnung;
         }
@@ -286,12 +323,13 @@ public class SideManager{
 
     public String[][] getCodes(){
         ArrayList<Code> c = dbManager.getAllCode();
-        String[][] codes = new String[c.size()][3];
+        String[][] codes = new String[c.size()][4];
 
         for (int i = 0; i < c.size(); i++) {
             codes[i][0] = calcCode(c.get(i).codeNr, c.get(i).kategorieId);
             codes[i][1] = dbManager.getKategorieById(c.get(i).kategorieId).bezeichnung;
             codes[i][2] = c.get(i).bezeichnung;
+            codes[i][3] = c.get(i).id + "";
         }
 
         return codes;
@@ -324,13 +362,14 @@ public class SideManager{
     public void addBeispielDaten(){
         addBeispielKategorie();
         addBeispielCodes();
-        addBeispielFahrtenMitLogs();
+        // addBeispielFahrtenMitLogs();
     }
 
     private void addBeispielCodes() {
-        dbManager.addCode(new Code(1,1,"Hallo"));
-        dbManager.addCode(new Code(1,2,"Chö mit Ö"));
-        dbManager.addCode(new Code(1,3,"Chicken Nuggets sind panierter Tofu"));
+        dbManager.addCode(new Code(1,1,"Licht erkannt LINKS"));
+        dbManager.addCode(new Code(1,2,"Licht erkannt RECHTS"));
+        dbManager.addCode(new Code(1,3,"Licht erkannt GERADEAUS"));
+        dbManager.addCode(new Code(1,4,"Licht erkannt NIRGENDWO"));
         dbManager.addCode(new Code(2,1,"Also wenn du mich fragst"));
         dbManager.addCode(new Code(3,1,"ALARM, ALARM!!!"));
     }
@@ -353,4 +392,36 @@ public class SideManager{
             }
         }  
     }
+
+    public void addLog(String msg) {
+        addCurrentLog(createLogFromString(msg));
+    }
+
+    public Log createLogFromString(String msg){
+        Log l;
+        String zusatz = "";
+        String[] split = msg.split(" ");
+        if(split.length > 1){
+            zusatz = split[1];
+        }
+        String code = split[0];
+        int kId = dbManager.getKategorieByNr(getPrefixCode(code));
+        int cId = dbManager.getCodeIdByNumber(getSufixCode(code), kId);
+        l = new Log(-1, Long.toString(System.currentTimeMillis()), cId, zusatz);
+        return l;
+    }
+
+    public void deleteCodeById(String id) {
+        dbManager.deleteCodeById(Integer.parseInt(id));
+    }
+
+    public void addCode(String code, String bezeichnung) {
+        Code c = new Code();
+        c.bezeichnung = bezeichnung;
+        c.codeNr = getSufixCode(code);
+        c.kategorieId = dbManager.getKategorieByNr(getPrefixCode(code));
+        dbManager.addCode(c);
+    }
+
+
 }

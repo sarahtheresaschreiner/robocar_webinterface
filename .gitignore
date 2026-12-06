@@ -4,6 +4,18 @@
 /jte-classes/
 /node_modules/
 
+# Local databases and SQLite sidecar files
+
+*.db
+*-wal
+*-shm
+*-journal
+
+# Local secrets and environment-specific configuration
+.env
+.env.*
+!.env.example
+
 # Logs
 *.log
 hs_err_pid*.log

@@ -113,6 +113,28 @@ public class FahrtenDatenbankManager {
         return null;
     }
 
+    public int getKategorieByNr(int nr) {
+        Connection conn = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        try {
+            conn = getConnection();
+            // ? ist ein Platzhalter – sicherer als den Wert direkt in den String zu schreiben.
+            stmt = conn.prepareStatement("SELECT * FROM kategorie WHERE nr = ?");
+            stmt.setInt(1, nr); // ersetzt das erste ? durch den Wert von id
+            rs = stmt.executeQuery();
+            // rs.next() springt zur ersten Zeile und gibt true zurück, wenn sie existiert.
+            if (rs.next()) {
+                return rs.getInt("id");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Fehler beim Abrufen von ID: " + nr, e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+        return -1;
+    }
+
     public void addKategorie(Kategorie k){
         Connection conn = null;
         PreparedStatement stmt = null;
@@ -218,6 +240,30 @@ public class FahrtenDatenbankManager {
         return null;
     }
 
+    public int getCodeIdByNumber(int nr, int kId){   
+        Connection conn = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        try {
+            conn = getConnection();
+            // ? ist ein Platzhalter – sicherer als den Wert direkt in den String zu schreiben.
+            stmt = conn.prepareStatement("SELECT * FROM code WHERE codeNr = ? AND kategorie = ?");
+            stmt.setInt(1, nr); // ersetzt das erste ? durch den Wert von id
+            stmt.setInt(2, kId);
+            rs = stmt.executeQuery();
+            // rs.next() springt zur ersten Zeile und gibt true zurück, wenn sie existiert.
+            if (rs.next()) {
+                
+                return rs.getInt("id");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Fehler beim Abrufen von ID: " + nr, e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+        return -1;
+    }
+
     public void addCode(Code c){
         Connection conn = null;
         PreparedStatement stmt = null;
@@ -235,18 +281,40 @@ public class FahrtenDatenbankManager {
         }
     }
 
-    public void deleteCodeById(int id){
+
+    public void deleteCodeById(int id) {
         Connection conn = null;
-        PreparedStatement stmt = null;
+
         try {
             conn = getConnection();
-            stmt = conn.prepareStatement("DELETE FROM code WHERE id = ?");
-            stmt.setInt(1, id);
-            stmt.executeUpdate();
+            conn.setAutoCommit(false);
+
+            try {
+                try (PreparedStatement deleteLogs =
+                            conn.prepareStatement("DELETE FROM log WHERE code = ?");
+                    PreparedStatement deleteCode =
+                            conn.prepareStatement("DELETE FROM code WHERE id = ?")) {
+
+                    deleteLogs.setInt(1, id);
+                    deleteLogs.executeUpdate();
+
+                    deleteCode.setInt(1, id);
+                    deleteCode.executeUpdate();
+                }
+
+                conn.commit();
+            } catch (SQLException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+                throw e;
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Fehler beim Löschen", e);
+            throw new RuntimeException("Fehler beim Löschen des Codes und seiner Logs", e);
         } finally {
-            closeResources(null, stmt, conn);
+            closeResources(null, null, conn);
         }
     }
 
@@ -545,4 +613,28 @@ public class FahrtenDatenbankManager {
         }
         return list;
     }
+
+    public int getFahrtIdByStartTimestamp(String startTimestamp) {
+        Connection conn = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        try {
+            conn = getConnection();
+            // ? ist ein Platzhalter – sicherer als den Wert direkt in den String zu schreiben.
+            stmt = conn.prepareStatement("SELECT * FROM fahrt WHERE startTimestamp = ?");
+            stmt.setString(1, startTimestamp); // ersetzt das erste ? durch den Wert von id
+            rs = stmt.executeQuery();
+            // rs.next() springt zur ersten Zeile und gibt true zurück, wenn sie existiert.
+            if (rs.next()) {
+                return rs.getInt("id");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Fehler beim Abrufen von ID: " + startTimestamp, e);
+        } finally {
+            closeResources(rs, stmt, conn);
+        }
+        return -1;
+    }
+
+
 }

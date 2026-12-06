@@ -19,7 +19,8 @@ public class CarWebSocketHandler {
     }
 
     public void onMessage(WsMessageContext ctx) {
-        System.out.println(ctx.message());
+        String msg = ctx.message();
+        sm.addLog(msg);
     }
 
     public void onClose(WsContext ctx) {

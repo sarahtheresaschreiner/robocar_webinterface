@@ -102,11 +102,28 @@
                             <td class="border-b border-gray-400 px-4 py-2">${c[0]}</td>
                             <td class="border-b border-gray-400 px-4 py-2">${c[1]}</td>
                             <td class="border-b border-gray-400 px-4 py-2">${c[2]}</td>
+                            <td><form action="deleteCode/${c[3]}" method="post"><button class="bg-red-600 text-red-950 font-bold rounded-md">X</button></form></td>
                         </tr>
                     @endfor
                 </tbody>
             </table>
+
+            <h2 class="caption-top text-xl mb-2 mt-4 font-bold" style="text-align: center;">Neuen Code hinzufügen</h2>
+            <form action="/addCode" method="post" class="border border-purple-300 rounded-xl p-4">
+                <div class="flex flex-col gap-2">
+                    <input type="text" name="code" placeholder="Code"
+                           class="border border-gray-400 rounded-lg px-4 py-2" required>
+                    <input type="text" name="bezeichnung" placeholder="Bezeichnung"
+                           class="border border-gray-400 rounded-lg px-4 py-2" required>
+                    <button type="submit"
+                            class="bg-purple-700 rounded-lg p-2 text-purple-100 font-bold">
+                        Hinzufügen
+                    </button>
+                </div>
+            </form>
+
         </div>
+
     </main>
 </body>
 </html>

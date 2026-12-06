@@ -152,26 +152,54 @@
     <script>
         const logOutput = document.getElementById("log-output");
         const filter = document.getElementById("log-filter");
-        const logRows = document.querySelectorAll("#log-output [data-level]");
-        const scrollLogsToBottom = () => {
-            logOutput.scrollTop = logOutput.scrollHeight;
-        };
+        if (logOutput && filter) {
+            let displayedLogCount = logOutput.children.length;
+            const scrollLogsToBottom = () => {
+                logOutput.scrollTop = logOutput.scrollHeight;
+            };
 
-        const applyLogFilter = () => {
-            logRows.forEach((row) => {
-                const matchesFilter = filter.value === "alle" || row.dataset.level === filter.value;
-                row.style.display = matchesFilter ? "grid" : "none";
+            const applyLogFilter = () => {
+                logOutput.querySelectorAll("[data-level]").forEach((row) => {
+                    const matchesFilter = filter.value === "alle" || row.dataset.level === filter.value;
+                    row.style.display = matchesFilter ? "grid" : "none";
+                });
+                scrollLogsToBottom();
+            };
+
+            const refreshLogs = async () => {
+                try {
+                    const response = await fetch("/logs?after=" + displayedLogCount);
+                    if (!response.ok) {
+                        throw new Error("Log request failed: " + response.status);
+                    }
+
+                    const template = document.createElement("template");
+                    template.innerHTML = await response.text();
+                    const newRows = template.content.querySelectorAll("[data-level]");
+                    newRows.forEach((row) => {
+                        logOutput.appendChild(row);
+                        displayedLogCount++;
+                    });
+                    if (newRows.length > 0) {
+                        applyLogFilter();
+                    }
+                } catch (error) {
+                    console.error("Could not refresh logs", error);
+                } finally {
+                    window.setTimeout(refreshLogs, 1000);
+                }
+            };
+
+            filter.addEventListener("change", applyLogFilter);
+            applyLogFilter();
+            window.setTimeout(refreshLogs, 1000);
+
+            new MutationObserver(scrollLogsToBottom).observe(logOutput, {
+                childList: true,
+                subtree: true,
+                characterData: true
             });
-            scrollLogsToBottom();
-        };
-        filter.addEventListener("change", applyLogFilter);
-        applyLogFilter();
-
-        new MutationObserver(scrollLogsToBottom).observe(logOutput, {
-            childList: true,
-            subtree: true,
-            characterData: true
-        });
+        }
     </script>
 
 </body>
