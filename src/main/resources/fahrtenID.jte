@@ -35,7 +35,7 @@
     <!-- Navigation -->
     <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-purple-300 text-white">
         <ul>
-            <li class="mb-3"><a href="/" class="nav-link">Übersicht</a></li>
+            <li class="mb-3"><a href="/" class="nav-link">Live Dashboard</a></li>
             <li class="mb-3"><a href="/fahrten" class="nav-link">Fahrten</a></li>
             <li class="mb-3"><a href="/kategorien" class="nav-link">Kategorien & Log-Codes</a></li>
         </ul>
@@ -57,6 +57,7 @@
                         + Verbinden
                     </button>
                 </form>
+
                 <!--Verbunden?-->
                 <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700">
                     ● Disconnected
@@ -79,7 +80,7 @@
             <div class="flex items-center justify-between">
                 <h2 class="text-purple-700 text-xl font-bold">Logs</h2>
                 <select id="log-filter" class="border rounded-lg p-2">
-                    <option value="alle">Alle</option>
+                    <option value="Alle">Alle</option>
                     <option value="INFO">Info</option>
                     <option value="WARNUNG">Warnung</option>
                     <option value="FEHLER">Fehler</option>
@@ -107,7 +108,7 @@
 
         const applyLogFilter = () => {
             logRows.forEach((row) => {
-                const matchesFilter = filter.value === "alle" || row.dataset.level === filter.value;
+                const matchesFilter = filter.value === "Alle" || row.dataset.level === filter.value;
                 row.style.display = matchesFilter ? "grid" : "none";
             });
         };

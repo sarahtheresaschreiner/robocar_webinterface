@@ -32,7 +32,7 @@
     <!-- Navigation -->
     <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-yellow-200 text-white">
         <ul>
-            <li class="mb-3"><a href="../" class="nav-link">Übersicht</a></li>
+            <li class="mb-3"><a href="../" class="nav-link">Live Dashboard</a></li>
             <li class="mb-3 nav-link-shadow">Fahrten</li>
             <li class="mb-3"><a href="../kategorien" class="nav-link">Kategorien & Log-Codes</a></li>
         </ul>
@@ -53,6 +53,7 @@
                         + Verbinden
                     </button>
                 </form>
+
                 <!--Verbunden?-->
                 <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700">
                     ● Disconnected

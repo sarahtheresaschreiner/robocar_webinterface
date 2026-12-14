@@ -17,10 +17,6 @@ import io.javalin.websocket.WsContext;
 
 public class SideManager{
 
-    /* Todo
-    - Codes: ungerades ende ohne zusatz, gerades ende mit 
-    - Nachrichten annehmen*/
-
     private int status = 0;
     private boolean verbunden = false;
     private boolean faehrt = false;
@@ -133,6 +129,7 @@ public class SideManager{
         System.arraycopy(arguments, 0, command, 2, arguments.length);
 
         Process process = new ProcessBuilder(command)
+        
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             .redirectError(ProcessBuilder.Redirect.DISCARD)
             .start();
@@ -239,11 +236,12 @@ public class SideManager{
         String[][] fahrten = new String[f.size()][5];
 
         for (int i = 0; i < f.size(); i++) {
-            fahrten[i][0] = "" + f.get(i).id;
-            fahrten[i][1] = TimestampToDatum(f.get(i).startTimestamp);
-            fahrten[i][2] = TimestampToUhrzeit(f.get(i).startTimestamp);
-            fahrten[i][3] = SekundenToMinuten(f.get(i).dauer) + " min";
-            if(f.get(i).erfolgreich){
+            Fahrt fahrt = f.get(f.size() - 1 - i);
+            fahrten[i][0] = "" + fahrt.id;
+            fahrten[i][1] = TimestampToDatum(fahrt.startTimestamp);
+            fahrten[i][2] = TimestampToUhrzeit(fahrt.startTimestamp);
+            fahrten[i][3] = SekundenToMinuten(fahrt.dauer) + " min";
+            if(fahrt.erfolgreich){
                 fahrten[i][4] = "Ja";
             }else{
                 fahrten[i][4] = "Nein";

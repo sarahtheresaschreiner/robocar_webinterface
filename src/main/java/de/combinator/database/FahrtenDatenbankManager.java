@@ -60,6 +60,7 @@ public class FahrtenDatenbankManager {
                 + "FOREIGN KEY (code) REFERENCES code(id)"
                 + ");";
             stmt.execute(sql);
+
         } catch (SQLException e) {
             throw new RuntimeException("Initialisierung schlug fehl", e);
         } finally {
@@ -365,7 +366,8 @@ public class FahrtenDatenbankManager {
         }
         return list;
     }
-    // log
+
+    // Log
     public Log getLogById(int id){
         Connection conn = null;
         PreparedStatement stmt = null;
@@ -475,6 +477,7 @@ public class FahrtenDatenbankManager {
         }
         return list;
     }
+
     // Fahrt
     public Fahrt getFahrtById(int id){
                 Connection conn = null;
@@ -635,6 +638,4 @@ public class FahrtenDatenbankManager {
         }
         return -1;
     }
-
-
 }

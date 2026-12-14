@@ -12,6 +12,8 @@ import io.javalin.http.Handler;
 
 public class FahrtenIdHTMLHandler implements Handler{
 
+    // für die Ansicht einer einzelnen Fahrt
+
     private SideManager sm;
 
     public FahrtenIdHTMLHandler(SideManager sm) {
@@ -28,6 +30,7 @@ public class FahrtenIdHTMLHandler implements Handler{
         String dauer = sm.SekundenToMinuten(mFahrt.dauer) + " min";
         String datum = sm.TimestampToDatum(mFahrt.startTimestamp) + " " + sm.TimestampToUhrzeit(mFahrt.startTimestamp);
         String erfolgreich;
+
         if(mFahrt.erfolgreich){
             erfolgreich = "Ja";
         }else{

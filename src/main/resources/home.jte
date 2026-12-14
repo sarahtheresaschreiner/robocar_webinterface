@@ -9,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Arduino Dashboard</title>
+    <title>RoboCar Dashboard</title>
 
     <link href="/tailwind.css" rel="stylesheet">
     <style>
@@ -33,7 +33,7 @@
     <!-- Navigation -->
     <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-purple-300 text-white">
         <ul>
-            <li class="mb-3 nav-link-shadow">Übersicht</li>
+            <li class="mb-3 nav-link-shadow">Live Dashboard</li>
             <li class="mb-3"><a href="/fahrten" class="nav-link">Fahrten</a></li>
             <li class="mb-3"><a href="/kategorien" class="nav-link">Kategorien & Log-Codes</a></li>
         </ul>
@@ -82,10 +82,12 @@
                         </span>
                     </div>
                 @endif
+
                 <!--Verbunden?-->
                 <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold">
                     ● Connected
                 </div>
+
             @else
                 <form action="/verbinden" method="post">
                     <button class="bg-purple-700 rounded-lg p-1 text-purple-100 font-bold w-32 flex items-center justify-center">
@@ -97,6 +99,7 @@
                     ● Disconnected
                 </div>
             @endif
+
         </div>
     </header>
 
@@ -125,6 +128,7 @@
                 </button>
             </form>
         </div>
+        
         <div class="p-6 mt-4 mb-4 mr-4 ml-6 border rounded-xl border-purple-300">
             <div class="flex items-center justify-between">
                 <h2 class="text-purple-700 text-xl font-bold">Logs</h2>
@@ -150,14 +154,21 @@
     </main>
 
     <script>
+        // Verweise auf die Log-Ausgabe und das Filter-Auswahlfeld speichern.
         const logOutput = document.getElementById("log-output");
         const filter = document.getElementById("log-filter");
+
+        // Die Live-Aktualisierung wird nur ausgeführt, wenn beide Elemente existieren.
         if (logOutput && filter) {
+            // Merkt sich die Anzahl der bereits angezeigten Logs für den Parameter "after".
             let displayedLogCount = logOutput.children.length;
+
+            // Scrollt die Log-Ausgabe automatisch ganz nach unten.
             const scrollLogsToBottom = () => {
                 logOutput.scrollTop = logOutput.scrollHeight;
             };
 
+            // Blendet Zeilen anhand der ausgewählten Log-Stufe ein oder aus.
             const applyLogFilter = () => {
                 logOutput.querySelectorAll("[data-level]").forEach((row) => {
                     const matchesFilter = filter.value === "alle" || row.dataset.level === filter.value;
@@ -166,34 +177,46 @@
                 scrollLogsToBottom();
             };
 
+            // Fragt neue Logs ab und fügt sie an die bestehende Ausgabe an.
             const refreshLogs = async () => {
                 try {
+                    // Nur Logs ab dem bereits angezeigten Index werden vom Server angefordert.
                     const response = await fetch("/logs?after=" + displayedLogCount);
                     if (!response.ok) {
                         throw new Error("Log request failed: " + response.status);
                     }
 
+                    // HTML-Antwort parsen, ohne sie direkt als aktive Seitennavigation einzufügen.
                     const template = document.createElement("template");
                     template.innerHTML = await response.text();
+
+                    // Nur gerenderte Elemente mit einer Log-Stufe werden übernommen.
                     const newRows = template.content.querySelectorAll("[data-level]");
                     newRows.forEach((row) => {
                         logOutput.appendChild(row);
                         displayedLogCount++;
                     });
+
+                    // Neue Zeilen direkt nach dem aktuellen Filter anzeigen.
                     if (newRows.length > 0) {
                         applyLogFilter();
                     }
                 } catch (error) {
                     console.error("Could not refresh logs", error);
                 } finally {
+                    // Auch nach einem Fehler wird die Abfrage in einer Sekunde wiederholt.
                     window.setTimeout(refreshLogs, 1000);
                 }
             };
 
+            // Filteränderungen sofort anwenden und beim Laden den Ausgangszustand setzen.
             filter.addEventListener("change", applyLogFilter);
             applyLogFilter();
+
+            // Die erste Aktualisierung wird eine Sekunde nach dem Laden der Seite gestartet.
             window.setTimeout(refreshLogs, 1000);
 
+            // Fällt die Log-Ausgabe durch andere Änderungen kürzer oder länger, wird nach unten gescrollt.
             new MutationObserver(scrollLogsToBottom).observe(logOutput, {
                 childList: true,
                 subtree: true,

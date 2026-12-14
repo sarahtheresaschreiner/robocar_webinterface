@@ -10,7 +10,6 @@ public class CarWebSocketHandler {
 
     public CarWebSocketHandler(SideManager sm) {
         this.sm = sm;
-        
     }
 
     public void onConnect(WsContext ctx) {

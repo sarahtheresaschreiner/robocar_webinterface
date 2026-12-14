@@ -7,6 +7,9 @@ public class Log {
     public int codeId;
     public String zusatz;
 
+    public Log() {
+    }
+    
     public Log(int fahrtId, String timestamp, int codeId, String zusatz) {
         this.fahrtId = fahrtId;
         this.timestamp = timestamp;
@@ -14,8 +17,6 @@ public class Log {
         this.zusatz = zusatz;
     }
 
-    public Log() {
-    }
     
 
     

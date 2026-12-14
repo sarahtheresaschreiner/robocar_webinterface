@@ -6,9 +6,7 @@ import de.combinator.manager.SideManager;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 
-/**
- * VerbindenHandler
- */
+
 public class TrennenHandler implements Handler{
 
     private SideManager sm;
