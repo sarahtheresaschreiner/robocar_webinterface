@@ -14,7 +14,13 @@ import de.combinator.models.Fahrt;
 import de.combinator.models.Kategorie;
 import de.combinator.models.Log;
 import io.javalin.websocket.WsContext;
+/* 
+TODO
+- START/STOPP des Autos erkennen und handlen
+- fehler/warnung/info erkennen -> status setzen
+- reloaden wenn getrennt/verbunden
 
+*/
 public class SideManager{
 
     private int status = 0;
@@ -28,36 +34,11 @@ public class SideManager{
     public static final int GRUEN = 0;
     public static final int WARNUNG = 1;
     public static final int FEHLER = 2;
-    private WsContext ctx = null;
+    private WsContext ctx = null;   
 
-    private void setCtx(WsContext ctx) {
-        this.ctx = ctx;
-    }
 
     public SideManager(){
         dbManager = new FahrtenDatenbankManager();
-        // addBeispielCurrentLogs();
-    }
-
-    private void addBeispielCurrentLogs(){
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 1, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 2, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 3, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 4, null));
-        addCurrentLog(new Log(-1, Long.toString(System.currentTimeMillis()), 5, "Ohje ohje ohje"));
     }
 
     public int getStatus() {
@@ -73,14 +54,18 @@ public class SideManager{
     }
 
     public String[][] getCurrentLogListeString(int fromIndex) {
+
         ArrayList<Log> snapshot;
         synchronized (currentLogs) {
             snapshot = new ArrayList<>(currentLogs);
         }
 
-        int startIndex = Math.max(0, Math.min(fromIndex, snapshot.size()));
+        int startIndex = Math.max(0, Math.min(fromIndex, snapshot.size()));           // setzt startIndex auf fromIndex
+                                                                                        // 0, wenn fromIndex < 0
+                                                                                        // Länge der LogListe, wenn fromIndex größer als die Länge ist
+                                                                                        // nicht size()-1 weil es die obergrenze ist und man nicht den letzten will, weil der sonst doppelt auftaucht
         String[][] logStrings = new String[snapshot.size() - startIndex][3];
-        for (int i = startIndex; i < snapshot.size(); i++) {
+        for (int i = startIndex; i < snapshot.size(); i++) {                            // von startIndex bis ende der Liste
             logStrings[i - startIndex] = prepareLogString(snapshot.get(i));
         }
         return logStrings;
@@ -92,12 +77,12 @@ public class SideManager{
         }
     }
 
-    public void verbinden(){
+    public void verbinden(){ // versucht, dass Windows sich mit dem WLAN-Profil "AutoWLAN" verbindet (muss in Windows gespeichert sein)
         if (verbunden) {
             return;
         }
         try {
-            requireWindowsWlanSupport();
+            testBetriebssystemIsWindows();                                      // throws Fehlermeldung
             executeNetsh(
                 "Windows konnte die automatische WLAN-Auswahl für „AutoWLAN“ nicht aktivieren.",
                 "set", "profileparameter", "name=AutoWLAN", "connectionmode=auto"
@@ -113,10 +98,9 @@ public class SideManager{
             e.printStackTrace();
             return;
         }
-        verbunden = true;
     }
 
-    private void requireWindowsWlanSupport() throws IOException {
+    private void testBetriebssystemIsWindows() throws IOException {
         if (!System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows")) {
             throw new IOException("Der automatische WLAN-Wechsel wird nur unter Windows unterstützt.");
         }
@@ -151,12 +135,13 @@ public class SideManager{
     }
 
     public void carDisconnected(WsContext ctx) {
-        
-        ctx= null;
+        verbunden = false;
+        this.ctx = null;
     }
 
     public void carConnected(WsContext ctx) {
-        setCtx(ctx);
+        verbunden = true;
+        this.ctx = ctx;
         ctx.send("Welcome.");
     }
 
@@ -173,7 +158,7 @@ public class SideManager{
         }
         
 
-        requireWindowsWlanSupport();
+        testBetriebssystemIsWindows();
         executeNetsh(
             "Windows konnte die automatische Verbindung zu „AutoWLAN“ nicht deaktivieren.",
             "set", "profileparameter", "name=AutoWLAN", "connectionmode=manual"
@@ -194,27 +179,34 @@ public class SideManager{
         }
         startTimestamp = Long.toString(System.currentTimeMillis());
         faehrt = true;
+        status = WARNUNG;
         ctx.send("START");
     }
 
-    public void fahrtStoppen(){
+    public void fahrtStoppen(){ // speichert die Fahrt auch
         String now = Long.toString(System.currentTimeMillis());
         if(!verbunden){
             return;
         }
+
         if(faehrt){
              ctx.send("STOPP");
         }
+
         faehrt = false;
+
         int dauer = berechneDauer(startTimestamp, now);
         Fahrt f = new Fahrt(dauer, startTimestamp, false);
         dbManager.addFahrt(f);
         int idFahrt = dbManager.getFahrtIdByStartTimestamp(startTimestamp);
+
         ArrayList<Log> logsToSave;
+
         synchronized (currentLogs) {
             logsToSave = new ArrayList<>(currentLogs);
             currentLogs.clear();
         }
+
         for (Log log : logsToSave) {
             log.fahrtId = idFahrt;
             dbManager.addLog(log);
@@ -283,7 +275,7 @@ public class SideManager{
         return logStrings;
     }
 
-    public String[] prepareLogString(Log log) {
+    public String[] prepareLogString(Log log) {  // verwandelt den log in String[] der dann im HTML angezeigt werden kann
         String[] l = new String[3];
         l[0] = "[" + TimestampToUhrzeit(log.timestamp) + "]";
 
@@ -333,7 +325,7 @@ public class SideManager{
         return codes;
     }
 
-    public String calcCode(int codeNr, int kategorieId) {
+    public String calcCode(int codeNr, int kategorieId) {  // gibt den Code als String zurück und baut ihn aus den Werten der Datenbank zusammen
         String code = dbManager.getKategorieById(kategorieId).nr + "";
         if(codeNr<10){
             code += "00" + codeNr;
@@ -345,11 +337,11 @@ public class SideManager{
         return code;
     }
 
-    public int getPrefixCode(String code){
+    public int getPrefixCode(String code){              // gibt den Anfang/die nr der Kategorie
         return Integer.parseInt("" + code.charAt(0));
     }
 
-    public int getSufixCode(String code){
+    public int getSufixCode(String code){               // gibt das ende/die nr des Codes
         code = code.substring(1);
         while (code.startsWith("0")){
             code = code.substring(1);
@@ -357,45 +349,11 @@ public class SideManager{
         return Integer.parseInt(code);
     }
 
-    public void addBeispielDaten(){
-        addBeispielKategorie();
-        addBeispielCodes();
-        // addBeispielFahrtenMitLogs();
-    }
-
-    private void addBeispielCodes() {
-        dbManager.addCode(new Code(1,1,"Licht erkannt LINKS"));
-        dbManager.addCode(new Code(1,2,"Licht erkannt RECHTS"));
-        dbManager.addCode(new Code(1,3,"Licht erkannt GERADEAUS"));
-        dbManager.addCode(new Code(1,4,"Licht erkannt NIRGENDWO"));
-        dbManager.addCode(new Code(2,1,"Also wenn du mich fragst"));
-        dbManager.addCode(new Code(3,1,"ALARM, ALARM!!!"));
-    }
-
-    private void addBeispielKategorie() {
-        dbManager.addKategorie(new Kategorie("INFO", 0));
-        dbManager.addKategorie(new Kategorie("WARNUNG", 1));
-        dbManager.addKategorie(new Kategorie("FEHLER", 2));
-    }
-
-    private void addBeispielFahrtenMitLogs() {
-        dbManager.addFahrt(new Fahrt(150, Long.toString(System.currentTimeMillis()), true));
-        dbManager.addFahrt(new Fahrt(180, Long.toString(System.currentTimeMillis()), false));
-        dbManager.addFahrt(new Fahrt(120, Long.toString(System.currentTimeMillis()), true));
-        dbManager.addFahrt(new Fahrt(140, Long.toString(System.currentTimeMillis()), true));
-
-        for (int i = 1; i <= 4; i++) {       //fahrten
-            for (int j = 1; j <= 5; j++) {   //codes
-                dbManager.addLog(new Log(i, Long.toString(System.currentTimeMillis()), j, null));
-            }
-        }  
-    }
-
-    public void addLog(String msg) {
+    public void addLog(String msg) {               // nimmt die Nachricht des WebSockets entgegen und fügt sie hinzu
         addCurrentLog(createLogFromString(msg));
     }
 
-    public Log createLogFromString(String msg){
+    public Log createLogFromString(String msg){     // erstellt einen Log aus der String-Nachricht
         Log l;
         String zusatz = "";
         String[] split = msg.split(" ");

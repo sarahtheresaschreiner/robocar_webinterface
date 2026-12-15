@@ -29,9 +29,6 @@ public class CarWebSocketHandler {
 
     public void onError(WsContext ctx) {
         System.out.println("WebSocket-Fehler!");
-        sm.carDisconnected(ctx);
     }
-
-
 
 }
