@@ -15,11 +15,10 @@ import de.combinator.models.Kategorie;
 import de.combinator.models.Log;
 import io.javalin.websocket.WsContext;
 /* 
-TODO
-- START/STOPP des Autos erkennen und handlen
-- fehler/warnung/info erkennen -> status setzen
-- reloaden wenn getrennt/verbunden
-
+TODO:
+- [x] START/STOPP des Autos erkennen und handlen 
+- [x] fehler/warnung/info erkennen -> status setzen
+- [ ] reloaden wenn getrennt/verbunden, status änderung
 */
 public class SideManager{
 
@@ -71,10 +70,25 @@ public class SideManager{
         return logStrings;
     }
 
-    public void addCurrentLog(Log l){
+    public void addCurrentLog(Log l, String log){
         synchronized (currentLogs) {
             currentLogs.add(l);
         }
+        log = log.split(" ")[0]; // falls der code einen zusatz hat
+
+        if (log.startsWith("1")){
+            status = WARNUNG;
+        }else if (log.startsWith("2")){
+            status = FEHLER;
+        }
+
+        if (log.equals("0005")) {            // start
+            faehrt = true;
+        }else if (log.equals("0006")) {     // stopp, Ziel erreicht
+            fahrtStoppen(true);
+        }else if (log.equals("0007")) {    // stopp, aufgrund von Fehler
+            fahrtStoppen(false);
+        }      
     }
 
     public void verbinden(){ // versucht, dass Windows sich mit dem WLAN-Profil "AutoWLAN" verbindet (muss in Windows gespeichert sein)
@@ -153,7 +167,9 @@ public class SideManager{
         }
 
         if(verbunden){
-            fahrtStoppen();
+            if(faehrt){
+                fahrtStoppen(false);
+            }
             ctx.send("Bye.");
         }
         
@@ -183,7 +199,7 @@ public class SideManager{
         ctx.send("START");
     }
 
-    public void fahrtStoppen(){ // speichert die Fahrt auch
+    public void fahrtStoppen(Boolean erfolgreich){ // speichert die Fahrt auch
         String now = Long.toString(System.currentTimeMillis());
         if(!verbunden){
             return;
@@ -196,7 +212,7 @@ public class SideManager{
         faehrt = false;
 
         int dauer = berechneDauer(startTimestamp, now);
-        Fahrt f = new Fahrt(dauer, startTimestamp, false);
+        Fahrt f = new Fahrt(dauer, startTimestamp, erfolgreich);
         dbManager.addFahrt(f);
         int idFahrt = dbManager.getFahrtIdByStartTimestamp(startTimestamp);
 
@@ -204,7 +220,7 @@ public class SideManager{
 
         synchronized (currentLogs) {
             logsToSave = new ArrayList<>(currentLogs);
-            currentLogs.clear();
+            
         }
 
         for (Log log : logsToSave) {
@@ -322,6 +338,17 @@ public class SideManager{
             codes[i][3] = c.get(i).id + "";
         }
 
+        for(int i = 0; i < codes.length-1; i++){
+            for (int j = 0; j < codes.length-1; j++) {
+                if(Integer.parseInt(codes[j][0]) > Integer.parseInt(codes[j+1][0])){
+                    String[] a = codes[j];
+                    String[] b = codes[j + 1];
+                    codes[j] = b;
+                    codes[j+1] = a;
+                }
+            }
+        }
+
         return codes;
     }
 
@@ -350,12 +377,13 @@ public class SideManager{
     }
 
     public void addLog(String msg) {               // nimmt die Nachricht des WebSockets entgegen und fügt sie hinzu
-        addCurrentLog(createLogFromString(msg));
+        
+        addCurrentLog(createLogFromString(msg), msg);
     }
 
     public Log createLogFromString(String msg){     // erstellt einen Log aus der String-Nachricht
         Log l;
-        String zusatz = "";
+        String zusatz = null;
         String[] split = msg.split(" ");
         if(split.length > 1){
             zusatz = split[1];
