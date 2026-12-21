@@ -34,6 +34,13 @@ public class AppConfig implements Consumer<JavalinConfig>{
             ctx.render("logs.jte", Map.of("logs", sm.getCurrentLogListeString(after)));
         });                         // wird von home.html  regelmäßigm aufgerufen um live neue Logs anzuzeigen
 
+        config.routes.get("/status", ctx -> {
+            ctx.json(Map.of(
+                "verbunden", sm.isVerbunden(),
+                "status", sm.getStatus(),
+                "faehrt", sm.faehrt()
+            ));
+        });         // wird von javascript  regelmäßigm aufgerufen um live den Status anzuzeigen
 
         config.routes.get("/fahrten", new FahrtenListeHTMLHandler(sm));
         config.routes.get("/fahrten/{id}", new FahrtenIdHTMLHandler(sm));

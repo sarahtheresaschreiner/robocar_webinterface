@@ -43,22 +43,17 @@
         <h2 class="text-white text-xl font-bold">RoboCar - Fahrten-Übersicht</h2>
         <div class="flex items-center justify-between">
 
-            @if (verbunden)
-                <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold">
-                    ● Connected
-                </div>
-            @else
-                <form action="/fahrten/verbinden" method="post">
-                    <button type="submit" class="bg-purple-700 rounded-lg p-1 text-purple-100 font-bold w-32 flex items-center justify-center">
-                        + Verbinden
-                    </button>
-                </form>
-
-                <!--Verbunden?-->
-                <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700">
-                    ● Disconnected
-                </div>
-            @endif
+            <form action="/fahrten/verbinden" method="post" data-connection-state="disconnected" style="${verbunden ? "display:none" : ""}">
+                <button type="submit" class="bg-purple-700 rounded-lg p-1 text-purple-100 font-bold w-32 flex items-center justify-center">
+                    + Verbinden
+                </button>
+            </form>
+            <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold" data-connection-state="connected" style="${!verbunden ? "display:none" : ""}">
+                ● Connected
+            </div>
+            <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700" data-connection-state="disconnected" style="${verbunden ? "display:none" : ""}">
+                ● Disconnected
+            </div>
         </div>
     </header>
 
@@ -88,5 +83,6 @@
             </table>
         </div>
     </main>
+    <script src="/live-status.js"></script>
 </body>
 </html>

@@ -22,9 +22,9 @@ TODO:
 */
 public class SideManager{
 
-    private int status = 0;
-    private boolean verbunden = false;
-    private boolean faehrt = false;
+    private volatile int status = 0;
+    private volatile boolean verbunden = false;
+    private volatile boolean faehrt = false;
     private String startTimestamp = null;
     private FahrtenDatenbankManager dbManager;
 
@@ -76,9 +76,11 @@ public class SideManager{
         }
         log = log.split(" ")[0]; // falls der code einen zusatz hat
 
-        if (log.startsWith("1")){
+        if (log.startsWith(GRUEN + "")) {
+            status = GRUEN;
+        }else if (log.startsWith(WARNUNG + "")){
             status = WARNUNG;
-        }else if (log.startsWith("2")){
+        }else if (log.startsWith(FEHLER + "")){
             status = FEHLER;
         }
 
@@ -151,12 +153,14 @@ public class SideManager{
     public void carDisconnected(WsContext ctx) {
         verbunden = false;
         this.ctx = null;
+        status = 0;
     }
 
     public void carConnected(WsContext ctx) {
         verbunden = true;
         this.ctx = ctx;
         ctx.send("Welcome.");
+        status = 0;
     }
 
 
@@ -183,7 +187,8 @@ public class SideManager{
             "Windows konnte die WLAN-Verbindung nicht trennen.",
             "disconnect"
         );
-        verbunden = false;
+        //verbunden = false;
+        currentLogs.clear();
     }
 
     public void fahrtStarten(){
@@ -377,7 +382,6 @@ public class SideManager{
     }
 
     public void addLog(String msg) {               // nimmt die Nachricht des WebSockets entgegen und fügt sie hinzu
-        
         addCurrentLog(createLogFromString(msg), msg);
     }
 
@@ -406,6 +410,4 @@ public class SideManager{
         c.kategorieId = dbManager.getKategorieByNr(getPrefixCode(code));
         dbManager.addCode(c);
     }
-
-
 }

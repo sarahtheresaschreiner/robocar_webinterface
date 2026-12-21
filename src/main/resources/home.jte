@@ -28,7 +28,7 @@
     </style>
 </head>
 
-<body class="h-screen overflow-hidden">
+<body class="h-screen overflow-hidden" data-reload-main-on-connection-change="true" data-initial-connected="${verbunden}">
 
     <!-- Navigation -->
     <nav class="fixed left-0 top-20 h-[calc(100vh-5rem)] w-50 border-r p-4 bg-purple-300 text-white">
@@ -44,61 +44,41 @@
         <h2 class="text-white text-xl font-bold">RoboCar - Dashboard</h2>
         <div class="flex items-center justify-between">
 
-            @if (verbunden)
-                @if (status==2)
-                    <div class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-24">
-                        <div class="flex flex-col gap-1">
-                            <span class="h-3 w-3 rounded-full bg-red-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                        </div>
-                        <span class="text-red-600 font-bold">Fehler</span>
-                    </div>
-                @endif
-                @if (status==1)
-                    <div class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-24">
-                        <div class="flex flex-col gap-1">
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-yellow-400"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                        </div>
-                        <span class="text-yellow-600 font-bold">Warnung</span>
-                    </div>
-                @endif
-                @if (status==0)
-                    <div class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-24">
-                        <div class="flex flex-col gap-1">
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-gray-500"></span>
-                            <span class="h-3 w-3 rounded-full bg-green-500"></span>
-                        </div>
-                        <span class="text-green-500 font-bold">
-                            @if (faehrt)
+            <div id="traffic-light" class="flex items-center gap-2 rounded-lg bg-gray-300 p-1 pr-3 w-36" style="${!verbunden ? "display:none" : ""}">
+                <div class="flex flex-col gap-1">
+                    <span id="light-red" class="h-3 w-3 rounded-full bg-gray-500"></span>
+                    <span id="light-yellow" class="h-3 w-3 rounded-full bg-gray-500"></span>
+                    <span id="light-green" class="h-3 w-3 rounded-full bg-gray-500"></span>
+                </div>
+                <span id="traffic-label" class="font-bold">
+                    @if (status == 2)
+                        Fehler
+                    @endif
+                    @if (status == 1)
+                        Warnung
+                    @endif
+                    @if (status == 0)
+                        @if (faehrt)
                             Fahrzeug fährt
-                            @endif
-                            @if (!faehrt)
+                        @endif
+                        @if (!faehrt)
                             Bereit
-                            @endif
-                        </span>
-                    </div>
-                @endif
+                        @endif
+                    @endif
+                </span>
+            </div>
 
-                <!--Verbunden?-->
-                <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold">
-                    ● Connected
-                </div>
-
-            @else
-                <form action="/verbinden" method="post">
-                    <button class="bg-purple-700 rounded-lg p-1 text-purple-100 font-bold w-32 flex items-center justify-center">
-                        + Verbinden
-                    </button>
-                </form>
-                <!--Verbunden?-->
-                <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700">
-                    ● Disconnected
-                </div>
-            @endif
+            <form action="/verbinden" method="post" data-connection-state="disconnected" style="${verbunden ? "display:none" : ""}">
+                <button class="bg-purple-700 rounded-lg p-1 text-purple-100 font-bold w-32 flex items-center justify-center">
+                    + Verbinden
+                </button>
+            </form>
+            <div class="bg-green-400 p-2 ml-2 rounded-lg text-green-800 font-bold" data-connection-state="connected" style="${!verbunden ? "display:none" : ""}">
+                ● Connected
+            </div>
+            <div class="bg-gray-200 p-1 ml-2 rounded-lg font-bold text-gray-700" data-connection-state="disconnected" style="${verbunden ? "display:none" : ""}">
+                ● Disconnected
+            </div>
 
         </div>
     </header>
@@ -224,6 +204,7 @@
             });
         }
     </script>
+    <script src="/live-status.js"></script>
 
 </body>
 </html>
