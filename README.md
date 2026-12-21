@@ -1,5 +1,25 @@
 # Dokumentation RoboCar WebInterface
 
+## Idee
+
+Die Idee war eine Webseite zu bauen, die sich mit einem ESP-32 verbindet. Der ESP-32 ist in einem autonomen RoboCar verbaut. Auf der Webseite werden live Log-Daten des Fahrzeugs angezeigt und gespeichert. Außerdem wird von der Webseite aus das Fahrzeug neu gestartet. Die Daten werden in einer Datenbank gespeichert.
+
+## Ausblick
+
+Eine weitere Funktionalität die man Hinzufügen könnte, wäre das Anzeigen von Telemetrie-Daten der Fahrt. Außerdem könnte man durch die Geschwindigkeit und die Lenk-Manöver eine Karte zeichnen.
+
+## Das RoboCar
+
+Das RoboCar ist ein autonomes Fahrzeug, das von einem ESP-32 gesteuert wird. Es fährt selbstständig zu einem hellen Licht und weicht dabei Hindernissen aus.
+
+## Kommunikation
+
+Das ESP-32 ist mit dem Rechner über ein Socket verbunden. Der ESP-32 schickt Informationen, die kategorisiert sind und in Form von Zahlen-Codes kommen. Dabei ist die erste Ziffer die Kategorie. Kategorien sind z.B. Warnung, Fehler, Fahrtdaten, Car-Status etc.
+
+## Zweck
+
+Die Webseite soll zum einen beim Debugging des RoboCars helfen. Zum anderen soll sie die Blackbox Micro-Controller lüften, indem sie die Entscheidungen des Fahrzeugs anzeigt.
+
 ## Nutzungs/Demonstrations Limitationen
 
 - Das Verbinden mit einem Fahrzeug funktioniert nur auf Windows
